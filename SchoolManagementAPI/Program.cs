@@ -1,36 +1,183 @@
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+using SchoolManagement.BL.Security;
+using SchoolManagement.BL.Services;
+using SchoolManagement.DAL.Data;
+using SchoolManagement.DAL.Entities;
+using SchoolManagementAPI.Common;
+using SchoolManagementAPI.Security;
+using System.Security.Claims;
+using System.Text;
+using System.Threading.RateLimiting;
 
-namespace SchoolManagementAPI
-{
-    public class Program
+var builder = WebApplication.CreateBuilder(args);
+
+// ---------- Database ----------
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<SessionContextInterceptor>();
+builder.Services.AddDbContext<SchoolDbContext>((sp, options) =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+           .AddInterceptors(sp.GetRequiredService<SessionContextInterceptor>()));
+
+// ---------- JWT ----------
+var jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()
+          ?? throw new InvalidOperationException("قسم Jwt مفقود في الإعدادات.");
+
+if (string.IsNullOrWhiteSpace(jwt.Key) || Encoding.UTF8.GetByteCount(jwt.Key) < 32)
+    throw new InvalidOperationException("Jwt:Key يجب ألا يقل عن 32 بايت.");
+
+builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
     {
-        public static void Main(string[] args)
+        options.TokenValidationParameters = new TokenValidationParameters
         {
-            var builder = WebApplication.CreateBuilder(args);
+            ValidateIssuer = true,
+            ValidIssuer = jwt.Issuer,
+            ValidateAudience = true,
+            ValidAudience = jwt.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(1)
+        };
 
-            // Add services to the container.
-
-            builder.Services.AddControllers();
-            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-            builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
-
-            var app = builder.Build();
-
-            // Configure the HTTP request pipeline.
-            if (app.Environment.IsDevelopment())
+        options.Events = new JwtBearerEvents
+        {
+            // يرفض التوكن فوراً إذا عُطّل المستخدم أو تغيّر دوره بعد إصدار التوكن
+            OnTokenValidated = async ctx =>
             {
-                app.UseSwagger();
-                app.UseSwaggerUI();
+                var principal = ctx.Principal!;
+
+                if (!int.TryParse(principal.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var userId) ||
+                    !byte.TryParse(principal.FindFirst("role_id")?.Value, out var roleId))
+                {
+                    ctx.Fail("Invalid token.");
+                    return;
+                }
+
+                var db = ctx.HttpContext.RequestServices.GetRequiredService<SchoolDbContext>();
+
+                var valid = await db.Users.AsNoTracking().AnyAsync(
+                    u => u.UserId == userId && u.RoleId == roleId && u.IsActive,
+                    ctx.HttpContext.RequestAborted);
+
+                if (!valid)
+                    ctx.Fail("User is inactive or role changed.");
             }
+        };
+    });
 
-            app.UseHttpsRedirection();
+builder.Services.AddAuthorization();
 
-            app.UseAuthorization();
+// ---------- Rate limiting (تسجيل الدخول: 5 محاولات في الدقيقة لكل IP) ----------
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("login", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(1)
+            }));
+});
 
+// ---------- Services ----------
+builder.Services.AddSingleton<IPasswordService, Pbkdf2PasswordService>();
+builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IRoleService, RoleService>();
 
-            app.MapControllers();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
-            app.Run();
-        }
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header
+    });
+
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecurityScheme
+        {
+            Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
+        }] = Array.Empty<string>()
+    });
+});
+
+var app = builder.Build();
+
+// ---------- إنشاء أول مدير (مرة واحدة فقط إذا لم يوجد أي مستخدم) ----------
+// فعّله بوضع Seed:AdminPassword في الإعدادات، ثم احذفه بعد أول تشغيل.
+var seedPassword = builder.Configuration["Seed:AdminPassword"];
+if (!string.IsNullOrWhiteSpace(seedPassword))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<SchoolDbContext>();
+    var hasher = scope.ServiceProvider.GetRequiredService<IPasswordService>();
+
+    if (!await db.Users.AnyAsync())
+    {
+        var adminRole = await db.Roles.FirstOrDefaultAsync(r => r.Name == AppRoles.Admin)
+                        ?? db.Roles.Add(new Role { Name = AppRoles.Admin }).Entity;
+
+        db.Users.Add(new User
+        {
+            Username = "admin",
+            PasswordHash = hasher.Hash(seedPassword),
+            Role = adminRole,
+            IsActive = true,
+            MustChangePassword = true
+        });
+
+        await db.SaveChangesAsync();
     }
 }
+
+// ---------- Pipeline ----------
+app.UseExceptionHandler();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseHttpsRedirection();
+app.UseRateLimiter();
+app.UseAuthentication();
+
+// المستخدم الذي عليه تغيير كلمة المرور لا يصل لأي endpoint عداها
+app.Use(async (ctx, next) =>
+{
+    if (ctx.User.Identity?.IsAuthenticated == true
+        && ctx.User.FindFirst("must_change_password")?.Value == "true"
+        && !ctx.Request.Path.StartsWithSegments("/api/auth/change-password"))
+    {
+        ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+        await ctx.Response.WriteAsJsonAsync(new { title = "يجب تغيير كلمة المرور أولاً." });
+        return;
+    }
+
+    await next();
+});
+
+app.UseAuthorization();
+app.MapControllers();
+
+app.Run();
