@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37906.3 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SchoolManagementAPI", "SchoolManagementAPI.csproj", "{2F085127-2C1F-43A5-882C-1D3F1CB586BC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SchoolManagement.BL", "..\SchoolManagement.BL\SchoolManagement.BL.csproj", "{933FA939-18B5-63A9-DB18-95DA0736709A}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{2F085127-2C1F-43A5-882C-1D3F1CB586BC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2F085127-2C1F-43A5-882C-1D3F1CB586BC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2F085127-2C1F-43A5-882C-1D3F1CB586BC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2F085127-2C1F-43A5-882C-1D3F1CB586BC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{933FA939-18B5-63A9-DB18-95DA0736709A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{933FA939-18B5-63A9-DB18-95DA0736709A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{933FA939-18B5-63A9-DB18-95DA0736709A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{933FA939-18B5-63A9-DB18-95DA0736709A}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {7EA9EC5E-A68D-4363-B044-6E3E71A0F9C0}
+	EndGlobalSection
+EndGlobal
