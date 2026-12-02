@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37906.3
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SchoolManagement.BL", "SchoolManagement.BL.csproj", "{DA096D2F-49A8-416E-84A4-931B35C802B4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SchoolManagement.DAL", "..\SchoolManagement.DAL\SchoolManagement.DAL.csproj", "{4E6E7BFA-9C43-4539-93CE-19042D85EBCE}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{DA096D2F-49A8-416E-84A4-931B35C802B4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DA096D2F-49A8-416E-84A4-931B35C802B4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DA096D2F-49A8-416E-84A4-931B35C802B4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DA096D2F-49A8-416E-84A4-931B35C802B4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4E6E7BFA-9C43-4539-93CE-19042D85EBCE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4E6E7BFA-9C43-4539-93CE-19042D85EBCE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4E6E7BFA-9C43-4539-93CE-19042D85EBCE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4E6E7BFA-9C43-4539-93CE-19042D85EBCE}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {B1DED284-25F2-4D1D-A971-B8DBE088A678}
+	EndGlobalSection
+EndGlobal
