@@ -7,7 +7,7 @@ public partial class Teacher
 {
     public int TeacherId { get; set; }
 
-    public int UserId { get; set; }
+    public int? UserId { get; set; }
 
     public string FirstName { get; set; } = null!;
 
@@ -39,5 +39,5 @@ public partial class Teacher
 
     public virtual ICollection<TeacherCourseAssignment> TeacherCourseAssignments { get; set; } = new List<TeacherCourseAssignment>();
 
-    public virtual User User { get; set; } = null!;
+    public virtual User? User { get; set; }
 }

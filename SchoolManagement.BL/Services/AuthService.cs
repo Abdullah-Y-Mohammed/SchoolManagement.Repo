@@ -21,6 +21,9 @@ namespace SchoolManagement.BL.Services
         IPasswordService passwords,
         IJwtTokenService jwt) : IAuthService
     {
+        // هاش وهمي يُحسب مرة واحدة، يُستخدم عند عدم وجود المستخدم لتوحيد زمن الرد
+        private static string? dummyHash;
+
         public async Task<LoginResponse> LoginAsync(LoginRequest request, CancellationToken ct = default)
         {
             var username = request.Username.Trim();
@@ -30,12 +33,26 @@ namespace SchoolManagement.BL.Services
                 .Include(u => u.Role)
                 .FirstOrDefaultAsync(u => u.Username == username, ct);
 
-            // رسالة واحدة للحالتين حتى لا نكشف وجود اسم المستخدم
-            if (user is null || !passwords.Verify(request.Password, user.PasswordHash))
+            dummyHash ??= passwords.Hash(Guid.NewGuid().ToString());
+
+            var passwordOk = passwords.Verify(request.Password, user?.PasswordHash ?? dummyHash);
+
+            // رسالة واحدة وزمن واحد للحالتين حتى لا نكشف وجود اسم المستخدم
+            if (user is null || !passwordOk)
                 throw AppException.Unauthorized("اسم المستخدم أو كلمة المرور غير صحيحة.");
 
             if (!user.IsActive)
                 throw AppException.Forbidden("هذا الحساب معطّل.");
+
+            // ترقية الهاش القديم إلى الإعدادات الحالية
+            if (passwords.NeedsRehash(user.PasswordHash))
+            {
+                var newHash = passwords.Hash(request.Password);
+
+                await db.Users
+                    .Where(u => u.UserId == user.UserId)
+                    .ExecuteUpdateAsync(s => s.SetProperty(u => u.PasswordHash, newHash), ct);
+            }
 
             return BuildResponse(user);
         }

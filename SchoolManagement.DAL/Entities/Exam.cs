@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-
+﻿
 namespace SchoolManagement.DAL.Entities;
 
 public partial class Exam

@@ -36,13 +36,13 @@ namespace SchoolManagement.BL.Security
         public (string Token, DateTime ExpiresAtUtc) Create(User user)
         {
             var claims = new List<Claim>
-        {
+            {
             new(ClaimTypes.NameIdentifier, user.UserId.ToString()),
             new(ClaimTypes.Name, user.Username),
             new(ClaimTypes.Role, user.Role.Name),
             new("role_id", user.RoleId.ToString()),
             new("must_change_password", user.MustChangePassword ? "true" : "false")
-        };
+            };
 
             var expires = DateTime.UtcNow.AddMinutes(_settings.ExpiryMinutes);
             var credentials = new SigningCredentials(
