@@ -1,37 +1,9 @@
-﻿using SchoolManagement.DAL.Entities;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.Linq.Expressions;
+using SchoolManagement.DAL.Entities;
 
-
-namespace SchoolManagement.BL.DTOs
+namespace SchoolManagement.BL.DTOs.Users
 {
-
-    public sealed class LoginRequest
-    {
-        [Required, StringLength(40)]
-        public string Username { get; init; } = null!;
-
-        [Required, StringLength(100)]
-        public string Password { get; init; } = null!;
-    }
-
-    public sealed class ChangePasswordRequest
-    {
-        [Required]
-        public string CurrentPassword { get; init; } = null!;
-
-        [Required, StringLength(100, MinimumLength = 8)]
-        public string NewPassword { get; init; } = null!;
-    }
-
-    public sealed class LoginResponse
-    {
-        public string Token { get; init; } = null!;
-        public DateTime ExpiresAtUtc { get; init; }
-        public UserDto User { get; init; } = null!;
-    }
-
-    // ---------------- Users ----------------
 
     public sealed class UserDto
     {
@@ -93,30 +65,5 @@ namespace SchoolManagement.BL.DTOs
         public string NewPassword { get; init; } = null!;
 
         public bool MustChangePassword { get; init; } = true;
-    }
-
-    // ---------------- Roles ----------------
-
-    public sealed class RoleDto
-    {
-        public byte RoleId { get; init; }
-        public string Name { get; init; } = null!;
-        public int UsersCount { get; init; }
-    }
-
-    public sealed class RoleRequest
-    {
-        [Required, StringLength(255)]
-        public string Name { get; init; } = null!;
-    }
-
-    // ---------------- Common ----------------
-
-    public sealed class PagedResult<T>
-    {
-        public IReadOnlyList<T> Items { get; init; } = [];
-        public int Total { get; init; }
-        public int Page { get; init; }
-        public int PageSize { get; init; }
     }
 }

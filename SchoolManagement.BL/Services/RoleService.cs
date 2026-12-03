@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SchoolManagement.BL.Common;
-using SchoolManagement.BL.DTOs;
+using SchoolManagement.BL.DTOs.Role;
 using SchoolManagement.BL.Security;
 using SchoolManagement.DAL.Data;
 using SchoolManagement.DAL.Entities;
@@ -11,8 +11,8 @@ namespace SchoolManagement.BL.Services
     public interface IRoleService
     {
         Task<List<RoleDto>> GetAllAsync(CancellationToken ct = default);
-        Task<RoleDto> CreateAsync(RoleRequest request, CancellationToken ct = default);
-        Task<RoleDto> UpdateAsync(byte id, RoleRequest request, CancellationToken ct = default);
+        Task<RoleDto> CreateAsync(RoleRequestDto request, CancellationToken ct = default);
+        Task<RoleDto> UpdateAsync(byte id, RoleRequestDto request, CancellationToken ct = default);
         Task DeleteAsync(byte id, CancellationToken ct = default);
     }
 
@@ -25,7 +25,7 @@ namespace SchoolManagement.BL.Services
                 .Select(r => new RoleDto { RoleId = r.RoleId, Name = r.Name, UsersCount = r.Users.Count })
                 .ToListAsync(ct);
 
-        public async Task<RoleDto> CreateAsync(RoleRequest request, CancellationToken ct = default)
+        public async Task<RoleDto> CreateAsync(RoleRequestDto request, CancellationToken ct = default)
         {
             var name = request.Name.Trim();
 
@@ -39,7 +39,7 @@ namespace SchoolManagement.BL.Services
             return new RoleDto { RoleId = role.RoleId, Name = role.Name, UsersCount = 0 };
         }
 
-        public async Task<RoleDto> UpdateAsync(byte id, RoleRequest request, CancellationToken ct = default)
+        public async Task<RoleDto> UpdateAsync(byte id, RoleRequestDto request, CancellationToken ct = default)
         {
             var role = await db.Roles.FirstOrDefaultAsync(r => r.RoleId == id, ct)
                 ?? throw AppException.NotFound("الدور غير موجود.");

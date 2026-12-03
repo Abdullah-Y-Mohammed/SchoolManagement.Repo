@@ -1,9 +1,11 @@
 ﻿using SchoolManagement.BL.Common;
-using SchoolManagement.BL.DTOs;
+using SchoolManagement.BL.DTOs.Auth;
+using SchoolManagement.BL.DTOs.Users;
 using SchoolManagement.BL.Security;
 using SchoolManagement.DAL.Data;
 using SchoolManagement.DAL.Entities;
 using Microsoft.EntityFrameworkCore;
+
 
 namespace SchoolManagement.BL.Services
 {

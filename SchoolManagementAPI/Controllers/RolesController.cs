@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using SchoolManagement.BL.DTOs;
+using SchoolManagement.BL.DTOs.Role;
 using SchoolManagement.BL.Security;
 using SchoolManagement.BL.Services;
 
@@ -18,14 +18,14 @@ namespace SchoolManagementAPI.Controllers
             => await roles.GetAllAsync(ct);
 
         [HttpPost]
-        public async Task<ActionResult<RoleDto>> Create(RoleRequest request, CancellationToken ct)
+        public async Task<ActionResult<RoleDto>> Create(RoleRequestDto request, CancellationToken ct)
         {
             var created = await roles.CreateAsync(request, ct);
             return CreatedAtAction(nameof(GetAll), new { }, created);
         }
 
         [HttpPut("{id}")]
-        public async Task<ActionResult<RoleDto>> Update(byte id, RoleRequest request, CancellationToken ct)
+        public async Task<ActionResult<RoleDto>> Update(byte id, RoleRequestDto request, CancellationToken ct)
             => await roles.UpdateAsync(id, request, ct);
 
         [HttpDelete("{id}")]

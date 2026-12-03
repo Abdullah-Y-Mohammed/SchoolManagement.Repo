@@ -3,7 +3,6 @@ using Microsoft.IdentityModel.Tokens;
 using SchoolManagement.DAL.Entities;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Security.Cryptography;
 using System.Text;
 
 

@@ -1,13 +1,14 @@
 ﻿using SchoolManagement.BL.Common;
-using SchoolManagement.BL.DTOs;
 using SchoolManagement.BL.Security;
 using SchoolManagement.DAL.Data;
 using SchoolManagement.DAL.Entities;
 using Microsoft.EntityFrameworkCore;
+using SchoolManagement.BL.DTOs.Common;
+using SchoolManagement.BL.DTOs.Users;
+
 
 namespace SchoolManagement.BL.Services
 {
-
     public interface IUserService
     {
         Task<PagedResult<UserDto>> GetAllAsync(string? search, byte? roleId, bool? isActive, int page, int pageSize, CancellationToken ct = default);
@@ -47,6 +48,7 @@ namespace SchoolManagement.BL.Services
                 .Take(pageSize)
                 .Select(UserDto.Projection)
                 .ToListAsync(ct);
+            
 
             return new PagedResult<UserDto> { Items = items, Total = total, Page = page, PageSize = pageSize };
         }

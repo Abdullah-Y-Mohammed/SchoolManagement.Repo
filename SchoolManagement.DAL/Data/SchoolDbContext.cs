@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using SchoolManagement.DAL.Entities;
 
 namespace SchoolManagement.DAL.Data;
@@ -10,6 +8,7 @@ public partial class SchoolDbContext : DbContext
     public SchoolDbContext(DbContextOptions<SchoolDbContext> options)
         : base(options)
     {
+
     }
 
     public virtual DbSet<AcademicTerm> AcademicTerms { get; set; }

@@ -2,9 +2,10 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using SchoolManagement.BL.DTOs;
+using SchoolManagement.BL.DTOs.Auth;
 using SchoolManagement.BL.Security;
 using SchoolManagement.BL.Services;
+using SchoolManagement.BL.DTOs.Users;
 
 namespace SchoolManagementAPI.Controllers
 {
