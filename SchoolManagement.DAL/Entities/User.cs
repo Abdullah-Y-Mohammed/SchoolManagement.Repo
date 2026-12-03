@@ -69,13 +69,11 @@ public partial class User
 
     public virtual Student? StudentUser { get; set; }
 
+    public virtual Teacher? Teacher { get; set; }
+
     public virtual ICollection<TeacherAttendance> TeacherAttendances { get; set; } = new List<TeacherAttendance>();
 
     public virtual ICollection<TeacherCourseAssignment> TeacherCourseAssignments { get; set; } = new List<TeacherCourseAssignment>();
-
-    public virtual ICollection<Teacher> TeacherCreatedByUsers { get; set; } = new List<Teacher>();
-
-    public virtual Teacher? TeacherUser { get; set; }
 
     public virtual ICollection<WeeklySchedule> WeeklySchedules { get; set; } = new List<WeeklySchedule>();
 }

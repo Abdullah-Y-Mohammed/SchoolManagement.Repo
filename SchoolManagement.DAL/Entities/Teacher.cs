@@ -27,13 +27,9 @@ public partial class Teacher
 
     public DateOnly DateOfBirth { get; set; }
 
-    public int? CreatedByUserId { get; set; }
-
     public virtual ICollection<AttendanceSession> AttendanceSessions { get; set; } = new List<AttendanceSession>();
 
     public virtual ICollection<Class> Classes { get; set; } = new List<Class>();
-
-    public virtual User? CreatedByUser { get; set; }
 
     public virtual ICollection<TeacherAttendance> TeacherAttendances { get; set; } = new List<TeacherAttendance>();
 
