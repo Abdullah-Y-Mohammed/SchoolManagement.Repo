@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using SchoolManagement.BL.Security;
@@ -39,6 +40,7 @@ builder.Services
             ValidateIssuer = true,
             ValidIssuer = jwt.Issuer,
             ValidateAudience = true,
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
             ValidAudience = jwt.Audience,
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
@@ -49,30 +51,58 @@ builder.Services
         options.Events = new JwtBearerEvents
         {
             // يرفض التوكن فوراً إذا عُطّل المستخدم أو تغيّر دوره بعد إصدار التوكن
+
             OnTokenValidated = async ctx =>
             {
                 var principal = ctx.Principal!;
 
-                if (!int.TryParse(principal.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var userId) ||
-                    !byte.TryParse(principal.FindFirst("role_id")?.Value, out var roleId))
+                if (!int.TryParse(
+                        principal.FindFirst(ClaimTypes.NameIdentifier)?.Value,
+                        out var userId) ||
+                    !byte.TryParse(
+                        principal.FindFirst("role_id")?.Value,
+                        out var roleId))
                 {
                     ctx.Fail("Invalid token.");
                     return;
                 }
 
-                var db = ctx.HttpContext.RequestServices.GetRequiredService<SchoolDbContext>();
+                var db = ctx.HttpContext.RequestServices
+                    .GetRequiredService<SchoolDbContext>();
 
-                var valid = await db.Users.AsNoTracking().AnyAsync(
-                    u => u.UserId == userId && u.RoleId == roleId && u.IsActive,
-                    ctx.HttpContext.RequestAborted);
+                var user = await db.Users
+                    .AsNoTracking()
+                    .Where(u => u.UserId == userId)
+                    .Select(u => new
+                    {
+                        u.RoleId,
+                        u.IsActive,
+                        u.MustChangePassword
+                    })
+                    .FirstOrDefaultAsync(ctx.HttpContext.RequestAborted);
 
-                if (!valid)
+                if (user is null || !user.IsActive || user.RoleId != roleId)
+                {
                     ctx.Fail("User is inactive or role changed.");
-            }
-        };
-    });
+                    return;
+                }
 
-builder.Services.AddAuthorization();
+                ctx.HttpContext.Items["MustChangePassword"] =
+                    user.MustChangePassword;
+            }
+
+        };
+});
+
+builder.Services.AddAuthorization(options =>
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build());
+
+builder.Services.AddCors(o => o.AddPolicy("web", p => p
+    .WithOrigins(builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [])
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
 
 // ---------- Rate limiting (تسجيل الدخول: 5 محاولات في الدقيقة لكل IP) ----------
 builder.Services.AddRateLimiter(options =>
@@ -150,6 +180,7 @@ if (!string.IsNullOrWhiteSpace(seedPassword))
 }
 
 // ---------- Pipeline ----------
+app.UseForwardedHeaders();   // فقط إن كان خلف proxy
 app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
@@ -159,18 +190,19 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("web");
 app.UseRateLimiter();
 app.UseAuthentication();
 
-// المستخدم الذي عليه تغيير كلمة المرور لا يصل لأي endpoint عداها
 app.Use(async (ctx, next) =>
 {
-    if (ctx.User.Identity?.IsAuthenticated == true
-        && ctx.User.FindFirst("must_change_password")?.Value == "true"
-        && !ctx.Request.Path.StartsWithSegments("/api/auth/change-password"))
+    if (ctx.Items["MustChangePassword"] is true &&
+        !ctx.Request.Path.StartsWithSegments("/api/auth/change-password"))
     {
-        ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
-        await ctx.Response.WriteAsJsonAsync(new { title = "يجب تغيير كلمة المرور أولاً." });
+        await Results.Problem(
+                title: "يجب تغيير كلمة المرور أولاً.",
+                statusCode: StatusCodes.Status403Forbidden)
+            .ExecuteAsync(ctx);
         return;
     }
 

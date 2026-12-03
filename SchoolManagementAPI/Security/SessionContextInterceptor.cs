@@ -4,7 +4,6 @@ using System.Security.Claims;
 
 namespace SchoolManagementAPI.Security
 {
-
     public sealed class SessionContextInterceptor(IHttpContextAccessor accessor) : DbConnectionInterceptor
     {
         private const string Sql = "EXEC sys.sp_set_session_context @key = N'UserId', @value = @value, @read_only = 0;";
