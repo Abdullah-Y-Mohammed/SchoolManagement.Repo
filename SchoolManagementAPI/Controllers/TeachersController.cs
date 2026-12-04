@@ -8,8 +8,8 @@ using SchoolManagement.BL.DTOs.Common;
 
 namespace SchoolManagementAPI.Controllers
 {
-    [Route("api/[controller]")]
     [ApiController]
+    [Route("api/[controller]")]
     [Authorize(Roles = AppRoles.Admin)]
     public class TeachersController : ControllerBase
     {
@@ -32,20 +32,22 @@ namespace SchoolManagementAPI.Controllers
 
             return Ok(result);
         }
-
-        [HttpGet("Get Teacher by id/{id}")]
-        public async Task<ActionResult<TeacherDto>> GetById([FromRoute] int id, CancellationToken ct = default)
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<TeacherDto>> GetById(
+        [FromRoute] int id,
+        CancellationToken ct = default)
         {
             var teacher = await _teacherService.GetByIdAsync(id, ct);
-
             return Ok(teacher);
         }
 
-        [HttpGet("Get Teacher by First Name{First Name}")]
-        public async Task<ActionResult<TeacherDto>> GetByFirstName([FromRoute] string firstName, CancellationToken ct = default)
+        [HttpGet("Get Teacher by First Name/{firstName}")]
+        public async Task<ActionResult<List<TeacherDto>>> GetByFirstName(
+    [FromQuery] string firstName,
+    CancellationToken ct = default)
         {
-            var teacher = await _teacherService.GetByFirstNameAsync(firstName, ct);
-            return Ok(teacher);
+            var teachers = await _teacherService.GetByFirstNameAsync(firstName, ct);
+            return Ok(teachers);
         }
 
         [HttpPost("Create Teacher")]
