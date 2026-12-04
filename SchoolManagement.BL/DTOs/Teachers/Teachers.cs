@@ -47,7 +47,7 @@ namespace SchoolManagement.BL.DTOs.Teachers
                 HasAccount = t.UserId != null
             };
     }
-    public class CreateTeacherRequest
+    public class CreateTeacherDto
     {
         [Required]
         [StringLength(50)]
@@ -83,7 +83,7 @@ namespace SchoolManagement.BL.DTOs.Teachers
     }
 
 
-    public class UpdateTeacherRequest
+    public class UpdateTeacherDto
     {
         [Required]
         [StringLength(50)]

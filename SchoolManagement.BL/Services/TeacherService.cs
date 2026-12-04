@@ -23,12 +23,12 @@ namespace SchoolManagement.BL.Services
             string firstName,
             CancellationToken ct = default);
         Task<TeacherDto> CreateAsync(
-            CreateTeacherRequest request,
+            CreateTeacherDto request,
             CancellationToken ct = default);
 
         Task<TeacherDto> UpdateAsync(
             int id,
-            UpdateTeacherRequest request,
+            UpdateTeacherDto request,
             CancellationToken ct = default);
 
         Task DeleteAsync(
@@ -130,7 +130,7 @@ namespace SchoolManagement.BL.Services
 
         // CREATE
         public async Task<TeacherDto> CreateAsync(
-            CreateTeacherRequest request,
+            CreateTeacherDto request,
             CancellationToken ct = default)
         {
             ValidateDateOfBirth(request.DateOfBirth);
@@ -151,17 +151,36 @@ namespace SchoolManagement.BL.Services
                 UserId = null
             };
 
-            db.Teachers.Add(teacher);
+            //db.Teachers.Add(teacher);
 
-            await db.SaveChangesAsync(ct);
+            //await db.SaveChangesAsync(ct);
+
+            try
+            {
+                db.Teachers.Add(teacher);
+                var entityType = db.Model.FindEntityType(typeof(Teacher));
+
+                foreach (var property in entityType!.GetProperties())
+                {
+                    Console.WriteLine(
+                        $"{property.Name} => {property.GetColumnName()}");
+                }
+                await db.SaveChangesAsync(ct);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.ToString());
+                throw;
+            }
 
             return await GetByIdAsync(teacher.TeacherId, ct);
+
         }
 
         // UPDATE
         public async Task<TeacherDto> UpdateAsync(
             int id,
-            UpdateTeacherRequest request,
+            UpdateTeacherDto request,
             CancellationToken ct = default)
         {
             ValidateDateOfBirth(request.DateOfBirth);

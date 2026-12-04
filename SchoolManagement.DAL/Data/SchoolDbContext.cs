@@ -684,7 +684,9 @@ public partial class SchoolDbContext : DbContext
 
             entity.ToTable(tb => tb.HasTrigger("trg_Teachers_Log"));
 
-            entity.HasIndex(e => e.UserId, "UX_Teachers_UserId").IsUnique();
+            entity.HasIndex(e => e.UserId, "UX_Teachers_UserId")
+                .IsUnique()
+                .HasFilter("([UserId] IS NOT NULL)");
 
             entity.Property(e => e.Address).HasMaxLength(255);
             entity.Property(e => e.FirstName).HasMaxLength(50);
@@ -695,13 +697,6 @@ public partial class SchoolDbContext : DbContext
             entity.Property(e => e.SecondName).HasMaxLength(50);
             entity.Property(e => e.Specialization).HasMaxLength(70);
             entity.Property(e => e.ThirdName).HasMaxLength(50);
-
-           
-
-            entity.HasOne(d => d.User).WithOne(p => p.Teacher)
-                .HasForeignKey<Teacher>(d => d.UserId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Teachers_Users");
         });
 
         modelBuilder.Entity<TeacherAttendance>(entity =>
