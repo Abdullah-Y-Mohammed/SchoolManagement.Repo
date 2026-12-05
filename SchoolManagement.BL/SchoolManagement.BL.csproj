@@ -16,4 +16,9 @@
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="DTOs\Sections\" />
+    <Folder Include="DTOs\Classes\" />
+  </ItemGroup>
+
 </Project>
