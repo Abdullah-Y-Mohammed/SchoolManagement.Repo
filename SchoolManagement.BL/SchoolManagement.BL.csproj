@@ -18,7 +18,6 @@
 
   <ItemGroup>
     <Folder Include="DTOs\Sections\" />
-    <Folder Include="DTOs\Classes\" />
   </ItemGroup>
 
 </Project>
