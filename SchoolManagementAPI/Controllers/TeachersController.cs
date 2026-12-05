@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SchoolManagement.BL.Security;
 using SchoolManagement.BL.Services;
@@ -14,57 +13,70 @@ namespace SchoolManagementAPI.Controllers
     public class TeachersController : ControllerBase
     {
         private readonly ITeacherService _teacherService;
-        
+
         public TeachersController(ITeacherService teacherService)
         {
             _teacherService = teacherService;
         }
 
-        [HttpGet("Get All Teachers")]
+        // GET api/teachers?search=ali&page=1&pageSize=20
+        [HttpGet(Name ="GetAllTeachers")]
         public async Task<ActionResult<PagedResult<TeacherDto>>> GetAll(
             [FromQuery] string? search,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20,
             CancellationToken ct = default)
         {
-            var result = await _teacherService.GetAllAsync(
-                search, page, pageSize, ct);
-
+            var result = await _teacherService.GetAllAsync(search, page, pageSize, ct);
             return Ok(result);
         }
-        [HttpGet("{id:int}")]
+
+        // GET api/teachers/5
+        [HttpGet("{id:int}", Name = "GetTeacherById")]
         public async Task<ActionResult<TeacherDto>> GetById(
-        [FromRoute] int id,
-        CancellationToken ct = default)
+            [FromRoute] int id,
+            CancellationToken ct = default)
         {
             var teacher = await _teacherService.GetByIdAsync(id, ct);
             return Ok(teacher);
         }
 
-        [HttpGet("Get Teacher by First Name/{firstName}")]
+        // GET api/teachers/by-first-name/ali
+        [HttpGet("by-first-name/{firstName}", Name = "GetTeacherByFirstName")]
         public async Task<ActionResult<List<TeacherDto>>> GetByFirstName(
-    [FromQuery] string firstName,
-    CancellationToken ct = default)
+            [FromRoute] string firstName,
+            CancellationToken ct = default)
         {
             var teachers = await _teacherService.GetByFirstNameAsync(firstName, ct);
             return Ok(teachers);
         }
 
-        [HttpPost("Create Teacher")]
-        public async Task<ActionResult<TeacherDto>> Create([FromBody] CreateTeacherDto teacherDto, CancellationToken ct = default)
+        // POST api/teachers
+        [HttpPost(Name = "CreateTeacher")]
+        public async Task<ActionResult<TeacherDto>> Create(
+            [FromBody] CreateTeacherDto teacherDto,
+            CancellationToken ct = default)
         {
             var teacher = await _teacherService.CreateAsync(teacherDto, ct);
             return CreatedAtAction(nameof(GetById), new { id = teacher.TeacherId }, teacher);
         }
-        [HttpPut("Update Teacher")]
-        public async Task<ActionResult<TeacherDto>> Update([FromRoute] int id, [FromBody] UpdateTeacherDto teacherDto, CancellationToken ct = default)
+
+        // PUT api/teachers/5   (تحديث جزئي: أرسل الحقول المتغيرة فقط)
+        [HttpPut("{id:int}", Name = "UpdateTeacher")]
+        public async Task<ActionResult<TeacherDto>> Update(
+            [FromRoute] int id,
+            [FromBody] UpdateTeacherDto teacherDto,
+            CancellationToken ct = default)
         {
             var teacher = await _teacherService.UpdateAsync(id, teacherDto, ct);
             return Ok(teacher);
         }
 
-        [HttpDelete("Delete Teacher")]
-        public async Task<ActionResult> Delete([FromRoute] int id, CancellationToken ct = default)
+        // DELETE api/teachers/5
+        [HttpDelete("{id:int}", Name = "DeleteTeacher")]
+        public async Task<IActionResult> Delete(
+            [FromRoute] int id,
+            CancellationToken ct = default)
         {
             await _teacherService.DeleteAsync(id, ct);
             return NoContent();

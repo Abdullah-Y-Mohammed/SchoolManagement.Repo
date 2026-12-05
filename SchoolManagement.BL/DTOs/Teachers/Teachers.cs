@@ -113,6 +113,7 @@ namespace SchoolManagement.BL.DTOs.Teachers
         [StringLength(70)]
         public string Specialization { get; set; } = null!;
 
+        [Range(1, 2)]
         public byte Gender { get; set; }
 
         public DateOnly DateOfBirth { get; set; }
