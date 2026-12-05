@@ -23,7 +23,7 @@ namespace SchoolManagement.BL.Services
                 .ToListAsync(ct);
         }
 
-        public async Task<StageDto> GetByIdAsync(int id, CancellationToken ct = default)
+        public async Task<StageDto> GetByIdAsync(byte id, CancellationToken ct = default)
         {
             var stage = await db.Stages
                 .AsNoTracking()
@@ -54,7 +54,7 @@ namespace SchoolManagement.BL.Services
             };
         }
 
-        public async Task<StageDto> UpdateAsync(int id, UpdateStageDto request, CancellationToken ct = default)
+        public async Task<StageDto> UpdateAsync(byte id, UpdateStageDto request, CancellationToken ct = default)
         {
             var stage = await db.Stages.FindAsync(new object[] { id }, ct);
             if (stage is null)
@@ -67,7 +67,7 @@ namespace SchoolManagement.BL.Services
                 Name = stage.StageName
             };
         }
-        public async Task DeleteAsync(int id, CancellationToken ct = default)
+        public async Task DeleteAsync(byte id, CancellationToken ct = default)
         {
             var stage = await db.Stages.FindAsync(new object[] { id }, ct);
             if (stage is null)

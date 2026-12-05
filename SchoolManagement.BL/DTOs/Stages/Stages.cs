@@ -5,7 +5,7 @@ namespace SchoolManagement.BL.DTOs.Stages
 {
    public class StageDto
     {
-        public int StageId { get; set; }
+        public byte StageId { get; set; }
         public string Name { get; set; } = null!;
     }
 
