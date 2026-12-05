@@ -8,9 +8,6 @@ using SchoolManagement.DAL.Entities;
 
 namespace SchoolManagement.BL.Services
 {
-    //   admin    
-    //   cout<<Admin<<endl;
-
     public interface ITeacherService
     {
         Task<PagedResult<TeacherDto>> GetAllAsync(
