@@ -4,8 +4,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
+
 
 namespace SchoolManagement.BL.DTOs.Classes
 {
@@ -18,6 +17,7 @@ namespace SchoolManagement.BL.DTOs.Classes
 
         public string ClassName { get; set; } = null!;
 
+        public int? CreatedByUserId { get; set; }
         public int? HomeroomTeacherId { get; set; }
 
         public static Expression<Func<Class, ClassDto>> Projection =>
@@ -26,7 +26,8 @@ namespace SchoolManagement.BL.DTOs.Classes
                 ClassId = c.ClassId,
                 StageId = c.StageId,
                 ClassName = c.ClassName,
-                HomeroomTeacherId = c.HomeroomTeacherId
+                HomeroomTeacherId = c.HomeroomTeacherId,
+                CreatedByUserId = c.CreatedByUserId
             };
     }
 
@@ -40,6 +41,7 @@ namespace SchoolManagement.BL.DTOs.Classes
         public string ClassName { get; set; } = null!;
 
         public int? HomeroomTeacherId { get; set; }
+
     }
 
 

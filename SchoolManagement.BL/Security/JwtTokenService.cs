@@ -32,7 +32,6 @@ namespace SchoolManagement.BL.Security
     {
         private readonly JwtSettings _settings = options.Value;
 
-        /// <remarks>يجب أن يكون user.Role محمّلاً.</remarks>
         public (string Token, DateTime ExpiresAtUtc) Create(User user)
         {
             var claims = new List<Claim>
