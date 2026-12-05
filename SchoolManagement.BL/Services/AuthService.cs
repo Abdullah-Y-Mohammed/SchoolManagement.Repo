@@ -39,10 +39,10 @@ namespace SchoolManagement.BL.Services
 
             // رسالة واحدة وزمن واحد للحالتين حتى لا نكشف وجود اسم المستخدم
             if (user is null || !passwordOk)
-                throw AppException.Unauthorized("اسم المستخدم أو كلمة المرور غير صحيحة.");
+                throw AppException.Unauthorized("Username or password is incorrect.");
 
             if (!user.IsActive)
-                throw AppException.Forbidden("هذا الحساب معطّل.");
+                throw AppException.Forbidden("This account is disabled.");
 
             // ترقية الهاش القديم إلى الإعدادات الحالية
             if (passwords.NeedsRehash(user.PasswordHash))
@@ -62,13 +62,13 @@ namespace SchoolManagement.BL.Services
             var user = await db.Users
                 .Include(u => u.Role)
                 .FirstOrDefaultAsync(u => u.UserId == userId, ct)
-                ?? throw AppException.NotFound("المستخدم غير موجود.");
+                ?? throw AppException.NotFound("User not found.");
 
             if (!passwords.Verify(request.CurrentPassword, user.PasswordHash))
-                throw AppException.BadRequest("كلمة المرور الحالية غير صحيحة.");
+                throw AppException.BadRequest("Current password is incorrect.");
 
             if (request.CurrentPassword == request.NewPassword)
-                throw AppException.BadRequest("كلمة المرور الجديدة يجب أن تختلف عن الحالية.");
+                throw AppException.BadRequest("The new password must be different from the current one.");
 
             user.PasswordHash = passwords.Hash(request.NewPassword);
             user.MustChangePassword = false;

@@ -37,7 +37,7 @@ namespace SchoolManagement.BL.DTOs.Users
         // العمود varchar وليس nvarchar، لذلك نسمح بالحروف الإنكليزية فقط
         [Required, StringLength(40, MinimumLength = 3)]
         [RegularExpression(@"^[A-Za-z0-9._-]+$",
-            ErrorMessage = "اسم المستخدم يقبل حروفاً إنكليزية وأرقاماً و . _ - فقط.")]
+            ErrorMessage = "Username can only contain letters, numbers, and the characters . _ -.")]
         public string Username { get; init; } = null!;
 
         [Required, StringLength(100, MinimumLength = 8)]

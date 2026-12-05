@@ -60,7 +60,7 @@ namespace SchoolManagement.BL.Services
                 .Where(u => u.UserId == id)
                 .Select(UserDto.Projection)
                 .FirstOrDefaultAsync(ct)
-                ?? throw AppException.NotFound("المستخدم غير موجود.");
+                ?? throw AppException.NotFound("User not found.");
         }
 
         public async Task<UserDto> CreateAsync(CreateUserRequest request, CancellationToken ct = default)
@@ -68,10 +68,10 @@ namespace SchoolManagement.BL.Services
             var username = request.Username.Trim();
 
             if (await db.Users.AnyAsync(u => u.Username == username, ct))
-                throw AppException.Conflict("اسم المستخدم مستخدم مسبقاً.");
+                throw AppException.Conflict("Username already exists.");
 
             var role = await db.Roles.FirstOrDefaultAsync(r => r.RoleId == request.RoleId, ct)
-                ?? throw AppException.BadRequest("الدور غير موجود.");
+                ?? throw AppException.BadRequest("Role not found.");
 
             var user = new User
             {
@@ -93,16 +93,16 @@ namespace SchoolManagement.BL.Services
             var user = await db.Users
                 .Include(u => u.Role)
                 .FirstOrDefaultAsync(u => u.UserId == id, ct)
-                ?? throw AppException.NotFound("المستخدم غير موجود.");
+                ?? throw AppException.NotFound("User not found.");
 
             // حماية: المدير لا يقفل حسابه ولا يغيّر دوره بنفسه
             if (id == currentUserId && (!request.IsActive || request.RoleId != user.RoleId))
-                throw AppException.BadRequest("لا يمكنك تعطيل حسابك أو تغيير دورك بنفسك.");
+                throw AppException.BadRequest("You cannot disable your account or change your role.");
 
             if (request.RoleId != user.RoleId)
             {
                 var role = await db.Roles.FirstOrDefaultAsync(r => r.RoleId == request.RoleId, ct)
-                    ?? throw AppException.BadRequest("الدور غير موجود.");
+                    ?? throw AppException.BadRequest("Role not found.");
 
                 user.RoleId = role.RoleId;
                 user.Role = role;
@@ -119,7 +119,7 @@ namespace SchoolManagement.BL.Services
         public async Task ResetPasswordAsync(int id, ResetPasswordRequest request, CancellationToken ct = default)
         {
             var user = await db.Users.FirstOrDefaultAsync(u => u.UserId == id, ct)
-                ?? throw AppException.NotFound("المستخدم غير موجود.");
+                ?? throw AppException.NotFound("User not found.");
 
             user.PasswordHash = passwords.Hash(request.NewPassword);
             user.MustChangePassword = request.MustChangePassword;

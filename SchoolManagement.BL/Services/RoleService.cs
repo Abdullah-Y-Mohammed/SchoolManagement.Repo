@@ -30,7 +30,7 @@ namespace SchoolManagement.BL.Services
             var name = request.Name.Trim();
 
             if (await db.Roles.AnyAsync(r => r.Name == name, ct))
-                throw AppException.Conflict("اسم الدور موجود مسبقاً.");
+                throw AppException.Conflict("Role name already exists.");
 
             var role = new Role { Name = name };
             db.Roles.Add(role);
@@ -42,16 +42,16 @@ namespace SchoolManagement.BL.Services
         public async Task<RoleDto> UpdateAsync(byte id, RoleRequestDto request, CancellationToken ct = default)
         {
             var role = await db.Roles.FirstOrDefaultAsync(r => r.RoleId == id, ct)
-                ?? throw AppException.NotFound("الدور غير موجود.");
+                ?? throw AppException.NotFound("Role not found.");
 
-            // أسماء الأدوار مستخدمة في [Authorize(Roles = ...)]، فنحمي دور المدير
+            // Role names are used in [Authorize(Roles = ...)], so we protect the admin role
             if (role.Name == AppRoles.Admin)
-                throw AppException.BadRequest("لا يمكن تعديل دور المدير.");
+                throw AppException.BadRequest("Cannot modify the admin role.");
 
             var name = request.Name.Trim();
 
             if (await db.Roles.AnyAsync(r => r.Name == name && r.RoleId != id, ct))
-                throw AppException.Conflict("اسم الدور موجود مسبقاً.");
+                throw AppException.Conflict("Role name already exists.");
 
             role.Name = name;
             await db.SaveChangesAsync(ct);
@@ -67,13 +67,13 @@ namespace SchoolManagement.BL.Services
         public async Task DeleteAsync(byte id, CancellationToken ct = default)
         {
             var role = await db.Roles.FirstOrDefaultAsync(r => r.RoleId == id, ct)
-                ?? throw AppException.NotFound("الدور غير موجود.");
+                ?? throw AppException.NotFound("Role not found.");
 
             if (role.Name == AppRoles.Admin)
-                throw AppException.BadRequest("لا يمكن حذف دور المدير.");
+                throw AppException.BadRequest("Cannot delete the admin role.");
 
             if (await db.Users.AnyAsync(u => u.RoleId == id, ct))
-                throw AppException.Conflict("لا يمكن حذف دور مرتبط بمستخدمين.");
+                throw AppException.Conflict("Cannot delete a role that is associated with users.");
 
             db.Roles.Remove(role);
             await db.SaveChangesAsync(ct);
