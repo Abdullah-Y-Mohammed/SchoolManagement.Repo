@@ -22,22 +22,21 @@ public class StudentDto
     public bool HasAccount { get; set; }
 
 
-    public Expression<Func<Student, StudentDto>> Projection =>
-        s => new StudentDto
-        {
-            StudentId = s.StudentId,
-            UserId = s.UserId,
-            FirstName = s.FirstName,
-            SecondName = s.SecondName,
-            ThirdName = s.ThirdName,
-            LastName = s.LastName,
-            DateOfBirth = s.DateOfBirth,
-            Phone = s.Phone,
-            Address = s.Address,
-            Gender = s.Gender,
-            CreatedByUserId = s.CreatedByUserId,
-            HasAccount = s.UserId != null
-        };
+    public static StudentDto FromEntity(Student s) => new()
+    {
+        StudentId = s.StudentId,
+        UserId = s.UserId,
+        FirstName = s.FirstName,
+        SecondName = s.SecondName,
+        ThirdName = s.ThirdName,
+        LastName = s.LastName,
+        DateOfBirth = s.DateOfBirth,
+        Phone = s.Phone,
+        Address = s.Address,
+        Gender = s.Gender,
+        CreatedByUserId = s.CreatedByUserId,
+        HasAccount = s.UserId != null
+    };
 }
 public class StudentCreateDto
 {
