@@ -1,8 +1,5 @@
 ﻿using SchoolManagement.DAL.Entities;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
 using System.Linq.Expressions;
 
 namespace SchoolManagement.BL.DTOs.Sections
