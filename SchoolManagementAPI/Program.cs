@@ -24,10 +24,10 @@ builder.Services.AddDbContext<SchoolDbContext>((sp, options) =>
 
 // ---------- JWT ----------
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()
-          ?? throw new InvalidOperationException("قسم Jwt مفقود في الإعدادات.");
+          ?? throw new InvalidOperationException("JWT settings are not configured.");
 
 if (string.IsNullOrWhiteSpace(jwt.Key) || Encoding.UTF8.GetByteCount(jwt.Key) < 32)
-    throw new InvalidOperationException("Jwt:Key يجب ألا يقل عن 32 بايت.");
+    throw new InvalidOperationException("JWT:Key Must be at least 32 bytes.");
 
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
 
@@ -50,7 +50,6 @@ builder.Services
 
         options.Events = new JwtBearerEvents
         {
-            // يرفض التوكن فوراً إذا عُطّل المستخدم أو تغيّر دوره بعد إصدار التوكن
 
             OnTokenValidated = async ctx =>
             {
@@ -104,7 +103,6 @@ builder.Services.AddCors(o => o.AddPolicy("web", p => p
     .AllowAnyHeader()
     .AllowAnyMethod()));
 
-// ---------- Rate limiting (تسجيل الدخول: 5 محاولات في الدقيقة لكل IP) ----------
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -154,8 +152,7 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-// ---------- إنشاء أول مدير (مرة واحدة فقط إذا لم يوجد أي مستخدم) ----------
-// فعّله بوضع Seed:AdminPassword في الإعدادات، ثم احذفه بعد أول تشغيل.
+
 var seedPassword = builder.Configuration["Seed:AdminPassword"];
 if (!string.IsNullOrWhiteSpace(seedPassword))
 {
@@ -202,7 +199,7 @@ app.Use(async (ctx, next) =>
         !ctx.Request.Path.StartsWithSegments("/api/auth/change-password"))
     {
         await Results.Problem(
-                title: "يجب تغيير كلمة المرور أولاً.",
+                title: "Must Change Password First.",
                 statusCode: StatusCodes.Status403Forbidden)
             .ExecuteAsync(ctx);
         return;
