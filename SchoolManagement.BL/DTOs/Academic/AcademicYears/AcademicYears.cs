@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using SchoolManagement.DAL.Entities;
 
-namespace SchoolManagement.BL.DTOs.AcademicYears
+namespace SchoolManagement.BL.DTOs.Academic.AcademicYears
 {
     public class AcademicYearDto
     {
@@ -14,18 +14,16 @@ namespace SchoolManagement.BL.DTOs.AcademicYears
         public bool IsActive { get; set; }
         public int? CreatedByUserId { get; set; }
 
-        public static AcademicYearDto FromEntity(AcademicYear entity)
+        public static AcademicYearDto FromEntity(AcademicYear entity) => new()
         {
-            return new AcademicYearDto
-            {
-                AcademicYearId = entity.AcademicYearId,
-                Name = entity.Name,
-                StartDate = entity.StartDate,
-                EndDate = entity.EndDate,
-                IsActive = entity.IsActive,
-                CreatedByUserId = entity.CreatedByUserId
-            };
-        }
+            AcademicYearId = entity.AcademicYearId,
+            Name = entity.Name,
+            StartDate = entity.StartDate,
+            EndDate = entity.EndDate,
+            IsActive = entity.IsActive,
+            CreatedByUserId = entity.CreatedByUserId
+        };
+
     }
 
     public abstract class AcademicYearSaveDto : IValidatableObject
