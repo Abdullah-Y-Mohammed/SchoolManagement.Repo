@@ -1,5 +1,6 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SchoolManagement.BL.Security;
 using SchoolManagement.BL.Services;
 using SchoolManagement.DTOs.Students;
 
@@ -8,7 +9,7 @@ namespace SchoolManagementAPI.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    
+    [Authorize(Roles = AppRoles.Admin)]
     public class StudentsController : ControllerBase
     {
         private readonly IStudentService _studentService;
