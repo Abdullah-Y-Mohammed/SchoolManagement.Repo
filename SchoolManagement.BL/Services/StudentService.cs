@@ -1,9 +1,10 @@
-﻿using SchoolManagement.BL.DTOs.Common;
-using SchoolManagement.DAL.Entities;
-using SchoolManagement.DTOs.Students;
-using SchoolManagement.DAL.Data;
+﻿using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using SchoolManagement.BL.Common;
+using SchoolManagement.DAL.Data;
+using SchoolManagement.DAL.Entities;
+using SchoolManagement.DTOs.Students;
+using System.Security.Claims;
 
 namespace SchoolManagement.BL.Services
 {
@@ -14,7 +15,7 @@ namespace SchoolManagement.BL.Services
 
         Task<StudentDto> GetByIdAsync(int id, CancellationToken ct = default);
 
-        Task<StudentDto> CreateAsync(StudentCreateDto dto, int? createdByUserId, CancellationToken ct = default);
+        Task<StudentDto> CreateAsync(StudentCreateDto dto, CancellationToken ct = default);
 
         Task<StudentDto> UpdateAsync(int id, StudentUpdateDto dto, CancellationToken ct = default);
 
@@ -23,11 +24,13 @@ namespace SchoolManagement.BL.Services
 
     public class StudentService : IStudentService
     {
+        private readonly IHttpContextAccessor Accessor;
         private readonly SchoolDbContext _db;
 
-        public StudentService(SchoolDbContext db)
+        public StudentService(SchoolDbContext db, IHttpContextAccessor accessor)
         {
             _db = db;
+            Accessor = accessor;
         }
         public  async Task<List<StudentDto>> GetAllAsync(CancellationToken ct = default)
         {
@@ -47,10 +50,16 @@ namespace SchoolManagement.BL.Services
         }
 
         public async Task<StudentDto> CreateAsync(
-            StudentCreateDto dto, int? createdByUserId ,CancellationToken ct = default)
+            StudentCreateDto dto,CancellationToken ct = default)
         {
             ValidateDateOfBirth(dto.DateOfBirth);
 
+
+            var userIdClaim = Accessor.HttpContext?
+        .User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (!int.TryParse(userIdClaim, out int userId))
+                throw AppException.BadRequest("Invalid user identity.");
             var student = new Student
             {
                 FirstName = dto.FirstName.Trim(),
@@ -61,7 +70,7 @@ namespace SchoolManagement.BL.Services
                 Phone = dto.Phone.Trim(),
                 Address = dto.Address?.Trim(),
                 Gender = dto.Gender,
-                CreatedByUserId = createdByUserId
+                CreatedByUserId = userId
             };
 
             _db.Students.Add(student);
@@ -106,7 +115,8 @@ namespace SchoolManagement.BL.Services
                 await entry.Collection(s => s.StudentDocuments).Query().AnyAsync(ct);
 
             if (hasRelated)
-                throw AppException.Conflict("The student cannot be deleted because there are existing enrollments, attendance records, or documents linked to them.");
+                throw AppException.Conflict("The student cannot be deleted because there are existing enrollments, attendance records," +
+                    " or documents linked to them.");
 
             _db.Students.Remove(student);
             await _db.SaveChangesAsync(ct);
@@ -115,12 +125,8 @@ namespace SchoolManagement.BL.Services
 
         private static void ValidateDateOfBirth(DateOnly date)
         {
-            if (
-                date >= DateOnly.FromDateTime(DateTime.Today))
-            {
-                throw AppException.BadRequest(
-                    "Date of birth must be a valid date in the past.");
-            }
+            if (date >= DateOnly.FromDateTime(DateTime.Today) || date.Year < 1900)
+                throw AppException.BadRequest("Date of birth must be a valid date in the past.");
         }
 
     }

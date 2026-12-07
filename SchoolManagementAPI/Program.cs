@@ -126,6 +126,7 @@ builder.Services.AddScoped<ITeacherService, TeacherService>();
 builder.Services.AddScoped<IClassService, ClassService>();
 builder.Services.AddScoped<StageService>();
 builder.Services.AddScoped<ISectionService, SectionService>();
+builder.Services.AddScoped<IStudentService, StudentService>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
