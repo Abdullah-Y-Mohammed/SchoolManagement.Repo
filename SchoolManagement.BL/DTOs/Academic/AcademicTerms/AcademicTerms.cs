@@ -42,7 +42,7 @@ namespace SchoolManagement.BL.DTOs.Academic.AcademicTerms
         [Required]
         public DateOnly EndDate { get; set; }
 
-        [Range(1, 255)]
+        [Range(1, 2)]
         public byte TermOrder { get; set; }
     }
 
@@ -57,7 +57,7 @@ namespace SchoolManagement.BL.DTOs.Academic.AcademicTerms
         [Required]
         public DateOnly EndDate { get; set; }
 
-        [Range(1, 255)]
-        public byte TermOrder { get; set; }
+        [Range(1, 2)]
+        public byte TermOrder { get; set; } 
     }
 }

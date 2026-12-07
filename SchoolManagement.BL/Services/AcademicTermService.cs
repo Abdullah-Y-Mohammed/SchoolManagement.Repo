@@ -60,8 +60,13 @@ namespace SchoolManagement.BL.Services
 
             var name = dto.Name.Trim();
 
-            if (!await _db.AcademicYears.AnyAsync(y => y.AcademicYearId == dto.AcademicYearId))
-                throw AppException.NotFound("Academic year not found.");
+            var year = await _db.AcademicYears
+            .AsNoTracking()
+            .FirstOrDefaultAsync(y => y.AcademicYearId == dto.AcademicYearId, ct)
+            ?? throw AppException.NotFound("Academic year not found.");
+
+            if (!year.IsActive)
+                throw AppException.Conflict("Cannot create term for an inactive academic year.");
 
             await ValidateAsync(null, dto.AcademicYearId, name, dto.StartDate, dto.EndDate, dto.TermOrder,ct);
 
