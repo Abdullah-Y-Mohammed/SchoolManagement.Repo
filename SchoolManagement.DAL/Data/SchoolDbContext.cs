@@ -279,8 +279,10 @@ public partial class SchoolDbContext : DbContext
 
             entity.HasIndex(e => new { e.SectionId, e.AcademicYearId }, "idx_Enrollments_SectionId");
 
-            entity.HasIndex(e => new { e.StudentId, e.AcademicYearId }, "idx_Enrollments_StudentId_AcademicYearId").IsUnique();
-
+            entity.HasIndex(e => new { e.StudentId, e.AcademicYearId })
+                .IsUnique()
+                .HasDatabaseName("UX_Enrollments_Student_AcademicYear_Active")
+                .HasFilter("[Status] <> 3");
             entity.HasOne(d => d.AcademicYear).WithMany(p => p.Enrollments)
                 .HasForeignKey(d => d.AcademicYearId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
