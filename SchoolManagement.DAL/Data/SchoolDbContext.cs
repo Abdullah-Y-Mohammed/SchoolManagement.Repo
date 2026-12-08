@@ -623,33 +623,53 @@ public partial class SchoolDbContext : DbContext
                 .HasConstraintName("FK_StudentCourseResults_StudentCourseEnrollments");
         });
 
+
         modelBuilder.Entity<StudentDocument>(entity =>
         {
-            entity.HasKey(e => e.StudentDocumentId).HasName("PK__StudentD__F22764B06D11B43B");
+            entity.HasKey(e => e.StudentDocumentId)
+                .HasName("PK__StudentD__F22764B06D11B43B");
 
-            entity.HasIndex(e => new { e.StudentId, e.DocumentTypeId }, "idx_StudentDocuments_StudentId_DocumentTypeId").IsUnique();
+            entity.HasIndex(
+                e => new { e.StudentId, e.DocumentTypeId },
+                "idx_StudentDocuments_StudentId_DocumentTypeId")
+                .IsUnique();
 
-            entity.Property(e => e.FilePath).HasMaxLength(255);
-            entity.Property(e => e.Notes).HasMaxLength(255);
+            entity.Property(e => e.Status)
+                .HasDefaultValue((byte)1);
 
-            entity.HasOne(d => d.CreatedByUser).WithMany(p => p.StudentDocumentCreatedByUsers)
+            entity.Property(e => e.FilePath)
+                .HasMaxLength(255);
+
+            entity.Property(e => e.Notes)
+                .HasMaxLength(255);
+
+            entity.ToTable(t => t.HasCheckConstraint(
+                "CK_StudentDocuments_Status",
+                "[Status] IN (1, 2, 3, 4)"));
+
+            entity.HasOne(d => d.CreatedByUser)
+                .WithMany(p => p.StudentDocumentCreatedByUsers)
                 .HasForeignKey(d => d.CreatedByUserId)
                 .HasConstraintName("FK_StudentDocuments_CreatedByUser");
 
-            entity.HasOne(d => d.DocumentType).WithMany(p => p.StudentDocuments)
+            entity.HasOne(d => d.DocumentType)
+                .WithMany(p => p.StudentDocuments)
                 .HasForeignKey(d => d.DocumentTypeId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_StudentDocuments_DocumentTypes");
 
-            entity.HasOne(d => d.Student).WithMany(p => p.StudentDocuments)
+            entity.HasOne(d => d.Student)
+                .WithMany(p => p.StudentDocuments)
                 .HasForeignKey(d => d.StudentId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_StudentDocuments_Students");
 
-            entity.HasOne(d => d.VerifiedByUser).WithMany(p => p.StudentDocumentVerifiedByUsers)
+            entity.HasOne(d => d.VerifiedByUser)
+                .WithMany(p => p.StudentDocumentVerifiedByUsers)
                 .HasForeignKey(d => d.VerifiedByUserId)
                 .HasConstraintName("FK_StudentDocuments_VerifiedByUser");
         });
+
 
         modelBuilder.Entity<StudentExam>(entity =>
         {

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace SchoolManagement.DAL.Entities;
 
+
 public partial class StudentDocument
 {
     public int StudentDocumentId { get; set; }
@@ -11,9 +12,7 @@ public partial class StudentDocument
 
     public byte DocumentTypeId { get; set; }
 
-    public bool IsSubmitted { get; set; }
-
-    public bool IsVerified { get; set; }
+    public byte Status { get; set; }
 
     public DateTime? SubmittedAt { get; set; }
 
@@ -35,3 +34,5 @@ public partial class StudentDocument
 
     public virtual User? VerifiedByUser { get; set; }
 }
+
+
