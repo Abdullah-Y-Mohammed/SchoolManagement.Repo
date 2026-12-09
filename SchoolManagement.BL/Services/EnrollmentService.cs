@@ -95,7 +95,6 @@ namespace SchoolManagement.BL.Services
                         Requirement = r,
                         Doc = _context.StudentDocuments
                             .Where(d => d.StudentId == e.StudentId && d.DocumentTypeId == r.DocumentTypeId)
-                            .OrderByDescending(d => d.StudentDocumentId)
                             .FirstOrDefault()
                     }))
                 .OrderBy(x => x.Requirement.DocumentTypeId)
