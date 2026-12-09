@@ -8,7 +8,6 @@ using System.Security.Claims;
 
 namespace SchoolManagement.BL.Services
 {
-
     public interface IStudentService
     {
         Task<List<StudentDto>> GetAllAsync(CancellationToken ct = default);
@@ -24,13 +23,13 @@ namespace SchoolManagement.BL.Services
 
     public class StudentService : IStudentService
     {
-        private readonly IHttpContextAccessor Accessor;
         private readonly SchoolDbContext _db;
+        private readonly ICurrentUser _currentUser;
 
-        public StudentService(SchoolDbContext db, IHttpContextAccessor accessor)
+        public StudentService(SchoolDbContext db,ICurrentUser currentUser)
         {
             _db = db;
-            Accessor = accessor;
+            _currentUser = currentUser;
         }
         public  async Task<List<StudentDto>> GetAllAsync(CancellationToken ct = default)
         {
@@ -54,12 +53,6 @@ namespace SchoolManagement.BL.Services
         {
             ValidateDateOfBirth(dto.DateOfBirth);
 
-
-            var userIdClaim = Accessor.HttpContext?
-        .User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-            if (!int.TryParse(userIdClaim, out int userId))
-                throw AppException.BadRequest("Invalid user identity.");
             var student = new Student
             {
                 FirstName = dto.FirstName.Trim(),
@@ -70,7 +63,7 @@ namespace SchoolManagement.BL.Services
                 Phone = dto.Phone.Trim(),
                 Address = dto.Address?.Trim(),
                 Gender = dto.Gender,
-                CreatedByUserId = userId
+                CreatedByUserId = _currentUser.UserId,
             };
 
             _db.Students.Add(student);

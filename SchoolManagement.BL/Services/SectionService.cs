@@ -22,12 +22,12 @@ namespace SchoolManagement.BL.Services
     public class SectionService : ISectionService
     {
         private readonly SchoolDbContext db;
-        private readonly IHttpContextAccessor httpContextAccessor;
 
-        public SectionService(SchoolDbContext db, IHttpContextAccessor httpContextAccessor)
+        private readonly ICurrentUser _currentUser;
+        public SectionService(SchoolDbContext db,ICurrentUser currentUser)
         {
             this.db = db;
-            this.httpContextAccessor = httpContextAccessor;
+            this._currentUser = currentUser;
         }
 
         public async Task<List<SectionDto>> GetAllAsync(CancellationToken ct)
@@ -51,17 +51,12 @@ namespace SchoolManagement.BL.Services
             {
                 throw AppException.BadRequest("Class not found.");
             }
-            var userIdClaim = httpContextAccessor.HttpContext?
-        .User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-            if (!int.TryParse(userIdClaim, out int userId))
-                throw AppException.BadRequest("Invalid user identity.");
 
             var section = new Section
             {
                 SectionName = request.SectionName,
                 ClassId = request.ClassId,
-                CreatedByUserId = userId
+                CreatedByUserId = _currentUser.UserId
             };
             db.Sections.Add(section);
             await db.SaveChangesAsync(ct);

@@ -34,11 +34,11 @@ namespace SchoolManagement.BL.Services
     public class AcademicYearService : IAcademicYearService
     {
         private readonly SchoolDbContext _db;
-        private readonly IHttpContextAccessor accessor;
-        public AcademicYearService(SchoolDbContext db, IHttpContextAccessor accessor)
+        private readonly ICurrentUser _currentUser;
+        public AcademicYearService(SchoolDbContext db, ICurrentUser currentUser)
         {
             _db = db;
-            this.accessor = accessor;
+            _currentUser = currentUser;
         }
 
         public async Task<List<AcademicYearDto>> GetAllAsync(CancellationToken ct = default)
@@ -66,11 +66,6 @@ namespace SchoolManagement.BL.Services
         public async Task<AcademicYearDto> CreateAsync(
             CreateAcademicYearDto dto, CancellationToken ct = default)
         {
-            var userIdClaim = accessor.HttpContext?
-            .User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-            if (!int.TryParse(userIdClaim, out int userId))
-                throw AppException.BadRequest("Invalid user identity.");
 
             var name = dto.Name.Trim();
 
@@ -83,7 +78,7 @@ namespace SchoolManagement.BL.Services
                 StartDate = dto.StartDate,
                 EndDate = dto.EndDate,
                 IsActive = false, 
-                CreatedByUserId = userId
+                CreatedByUserId = _currentUser.UserId
             };
 
             _db.AcademicYears.Add(entity);

@@ -3,8 +3,7 @@ using SchoolManagement.BL.DTOs.Classes;
 using SchoolManagement.BL.Common;
 using SchoolManagement.DAL.Data;
 using SchoolManagement.DAL.Entities;
-using System.Security.Claims;
-using Microsoft.AspNetCore.Http;
+
 namespace SchoolManagement.BL.Services;
 
 
@@ -29,12 +28,11 @@ public interface IClassService
 public class ClassService : IClassService
 {
     private readonly SchoolDbContext db;
-    private readonly IHttpContextAccessor httpContextAccessor;
-
-    public ClassService(SchoolDbContext context, IHttpContextAccessor accessor)
+    private readonly ICurrentUser _currentUser;
+    public ClassService(SchoolDbContext context, ICurrentUser currentUser)
     {
         db = context;
-        httpContextAccessor = accessor;
+        _currentUser = currentUser;
     }
 
     // Get All
@@ -91,19 +89,13 @@ public class ClassService : IClassService
             if (!teacherExists)
                 throw AppException.BadRequest("Invalid HomeroomTeacherId.");
         }
-        var userIdClaim = httpContextAccessor.HttpContext?
-        .User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-        if (!int.TryParse(userIdClaim, out int userId))
-            throw AppException.BadRequest("Invalid user identity.");
-
 
         var newClass = new Class
         {
             StageId = request.StageId,
             ClassName = className,
             HomeroomTeacherId = request.HomeroomTeacherId,
-            CreatedByUserId = userId
+            CreatedByUserId = _currentUser.UserId
         };
 
         db.Classes.Add(newClass);

@@ -22,12 +22,11 @@ namespace SchoolManagement.BL.Services
     public class AcademicTermService : IAcademicTermService
     {
         private readonly SchoolDbContext _db;
-        private readonly IHttpContextAccessor _accessor;
-
-        public AcademicTermService(SchoolDbContext db, IHttpContextAccessor accessor)
+        private readonly ICurrentUser _currentUser;
+        public AcademicTermService(SchoolDbContext db, ICurrentUser currentUser)
         {
             _db = db;
-            _accessor = accessor;
+            _currentUser = currentUser;
         }
 
         public async Task<List<AcademicTermDto>> GetAllAsync(CancellationToken ct = default)
@@ -52,12 +51,6 @@ namespace SchoolManagement.BL.Services
 
         public async Task<AcademicTermDto> CreateAsync(CreateAcademicTermDto dto, CancellationToken ct = default)
         {
-            var userIdClaim = _accessor.HttpContext?
-           .User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-            if (!int.TryParse(userIdClaim, out int userId))
-                throw AppException.BadRequest("Invalid user identity.");
-
             var name = dto.Name.Trim();
 
             var year = await _db.AcademicYears
@@ -77,11 +70,11 @@ namespace SchoolManagement.BL.Services
                 StartDate = dto.StartDate,
                 EndDate = dto.EndDate,
                 TermOrder = dto.TermOrder,
-                CreatedByUserId = userId
+                CreatedByUserId = _currentUser.UserId
             };
 
             _db.AcademicTerms.Add(term);
-            await _db.SaveChangesAsync();
+            await _db.SaveChangesAsync(ct);
 
             return AcademicTermDto.FromEntity(term);
         }
@@ -100,7 +93,7 @@ namespace SchoolManagement.BL.Services
             term.EndDate = dto.EndDate;
             term.TermOrder = dto.TermOrder;
 
-            await _db.SaveChangesAsync();
+            await _db.SaveChangesAsync(ct);
 
             return AcademicTermDto.FromEntity(term);
         }
