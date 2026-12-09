@@ -11,7 +11,6 @@ using System.Threading.Tasks;
 
 namespace SchoolManagement.BL.DTOs.EnrollmentDocuments
 {
-
     public class StudentDocumentDto
     {
         public int StudentDocumentId { get; set; }
