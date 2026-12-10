@@ -1,12 +1,10 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using SchoolManagement.BL.Common;
 using SchoolManagement.BL.DTOs.Enrollments;
 using SchoolManagement.BL.Enums;
 using SchoolManagement.DAL.Data;
 using SchoolManagement.DAL.Entities;
-using System.Reflection.Metadata.Ecma335;
-using System.Security.Claims;
+
 
 namespace SchoolManagement.BL.Services
 {
@@ -35,13 +33,13 @@ namespace SchoolManagement.BL.Services
             var sectionId = dto.SectionId!.Value;
 
             if (!await _context.Students.AnyAsync(s => s.StudentId == studentId, ct))
-                throw new KeyNotFoundException("Student not found.");
+                throw AppException.NotFound("Student not found.");
 
             if (!await _context.AcademicYears.AnyAsync(y => y.AcademicYearId == yearId, ct))
-                throw new KeyNotFoundException("Academic year not found.");
+                throw AppException.NotFound("Academic year not found.");
 
             if (!await _context.Sections.AnyAsync(s => s.SectionId == sectionId, ct))
-                throw new KeyNotFoundException("Section not found.");
+                throw AppException.NotFound("Section not found.");
 
             var alreadyEnrolled = await _context.Enrollments.AnyAsync(e =>
                 e.StudentId == studentId &&
@@ -49,7 +47,7 @@ namespace SchoolManagement.BL.Services
                 e.Status != (byte)enEnrollmentStatus.Cancelled, ct);
 
             if (alreadyEnrolled)
-                throw new InvalidOperationException("Student is already enrolled in this academic year.");
+                throw AppException.Conflict("Student is already enrolled in this academic year.");
 
             var enrollment = new Enrollment
             {
@@ -72,17 +70,13 @@ namespace SchoolManagement.BL.Services
                 .AsNoTracking()
                 .Where(e => e.EnrollmentId == enrollmentId)
                 .Select(EnrollmentDto.Projection)
-                .FirstOrDefaultAsync(ct)?? throw new KeyNotFoundException("Enrollment not found.");
+                .FirstOrDefaultAsync(ct)?? throw AppException.NotFound("Enrollment not found.");
         }
 
         public Task<List<EnrollmentDocumentDto>> GetDocumentsAsync(int enrollmentId, CancellationToken ct = default) =>
             LoadDocumentsAsync(enrollmentId, ct);
-
-        // المتطلبات تأتي من RegistrationDocumentRequirements حسب مرحلة الصف，
-        // والمستندات من StudentDocuments حسب الطالب
         private async Task<List<EnrollmentDocumentDto>> LoadDocumentsAsync(int enrollmentId, CancellationToken ct)
         {
-            // فحص خفيف حتى نفرّق بين "التسجيل غير موجود" و"لا توجد متطلبات"
             if (!await _context.Enrollments.AnyAsync(e => e.EnrollmentId == enrollmentId, ct))
                 throw AppException.NotFound("Enrollment not found.");
 

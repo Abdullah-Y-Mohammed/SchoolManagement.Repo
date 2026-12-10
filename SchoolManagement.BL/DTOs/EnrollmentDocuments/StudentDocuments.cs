@@ -22,6 +22,8 @@ namespace SchoolManagement.BL.DTOs.EnrollmentDocuments
         public DateTime? VerifiedAt { get; set; }
         public bool HasFile { get; set; }
         public string? Notes { get; set; }
+        public int? CreatedByUserId { get; set; }
+
 
         public static readonly Expression<Func<StudentDocument, StudentDocumentDto>> Projection =
             d => new StudentDocumentDto
@@ -34,7 +36,8 @@ namespace SchoolManagement.BL.DTOs.EnrollmentDocuments
                 SubmittedAt = d.SubmittedAt,
                 VerifiedAt = d.VerifiedAt,
                 HasFile = d.FilePath != null,
-                Notes = d.Notes
+                Notes = d.Notes,
+                CreatedByUserId = d.CreatedByUserId
             };
     }
 

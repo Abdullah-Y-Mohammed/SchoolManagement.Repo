@@ -41,12 +41,12 @@ namespace SchoolManagement.BL.Services
 
         private static readonly int MaxSignatureLength = AllowedTypes.Values.Max(t => t.Signature.Length);
 
-        private readonly EnrollmentService _enrollmentService;
+        private readonly IEnrollmentService _enrollmentService;
         private readonly SchoolDbContext _context;
         private readonly DocumentStorageOptions _options;
         private readonly ICurrentUser _currentUser;
 
-        public StudentDocumentService(SchoolDbContext context, DocumentStorageOptions options,ICurrentUser currentuser,EnrollmentService enrollmentService)
+        public StudentDocumentService(SchoolDbContext context, DocumentStorageOptions options,ICurrentUser currentuser,IEnrollmentService enrollmentService)
         {
             _context = context;
             _options = options;
@@ -80,6 +80,11 @@ namespace SchoolManagement.BL.Services
             if (!await _context.DocumentTypes.AnyAsync(t => t.DocumentTypeId == dto.DocumentTypeId, ct))
                 throw AppException.NotFound("Document type not found.");
 
+            var hasEnrollment = await _context.Enrollments.AnyAsync(e =>
+            e.StudentId == studentId && e.Status != (byte)enEnrollmentStatus.Cancelled, ct);
+            if (!hasEnrollment)
+                throw AppException.Conflict("The student has no active enrollment.");
+
             var document = await _context.StudentDocuments.FirstOrDefaultAsync(
                 d => d.StudentId == studentId && d.DocumentTypeId == dto.DocumentTypeId, ct);
 
@@ -96,7 +101,8 @@ namespace SchoolManagement.BL.Services
                     document = new StudentDocument
                     {
                         StudentId = studentId,
-                        DocumentTypeId = dto.DocumentTypeId
+                        DocumentTypeId = dto.DocumentTypeId,
+                        CreatedByUserId = _currentUser.UserId
                     };
                     _context.StudentDocuments.Add(document);
                 }
