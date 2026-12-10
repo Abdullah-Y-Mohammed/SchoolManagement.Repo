@@ -117,6 +117,7 @@ builder.Services.AddRateLimiter(options =>
             }));
 });
 
+
 // ---------- Services ----------
 builder.Services.AddSingleton<IPasswordService, Pbkdf2PasswordService>();
 builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
@@ -137,6 +138,17 @@ builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();
 builder.Services.AddScoped<IStudentDocumentService, StudentDocumentService>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
+
+
+var storage = builder.Configuration
+    .GetSection("DocumentStorage")
+    .Get<DocumentStorageOptions>()
+    ?? throw new InvalidOperationException("DocumentStorage section is missing.");
+
+if (string.IsNullOrWhiteSpace(storage.RootPath))
+    throw new InvalidOperationException("DocumentStorage:RootPath is required.");
+
+builder.Services.AddSingleton(storage);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
