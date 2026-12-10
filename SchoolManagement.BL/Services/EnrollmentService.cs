@@ -12,10 +12,9 @@ namespace SchoolManagement.BL.Services
     {
         Task<EnrollmentDto> CreateAsync(EnrollmentCreateDto dto, CancellationToken ct = default);
         Task<EnrollmentDto> GetByIdAsync(int enrollmentId, CancellationToken ct = default);
+        Task<List<EnrollmentDocumentDto>> GetDocumentChecklistAsync(int enrollmentId, CancellationToken ct = default);
         Task<List<EnrollmentDocumentDto>> GetRequiredDocumentsAsync(int enrollmentId, CancellationToken ct = default);
-        Task<List<EnrollmentDocumentDto>> GetUploadedDocumentsAsync(
-        int enrollmentId,
-        CancellationToken ct = default);
+        Task<List<EnrollmentDocumentDto>> GetUploadedDocumentsAsync(int enrollmentId, CancellationToken ct = default);
         Task<EnrollmentReadinessDto> GetReadinessAsync(int enrollmentId, CancellationToken ct = default);
         Task CompleteReadyEnrollmentsAsync(int studentId, CancellationToken ct = default);
     }
@@ -64,7 +63,7 @@ namespace SchoolManagement.BL.Services
 
             _context.Enrollments.Add(enrollment);
             await _context.SaveChangesAsync(ct);
-            return await GetByIdAsync(enrollment.EnrollmentId, ct)?? throw AppException.BadRequest("Failed to create enrollment.");
+            return await GetByIdAsync(enrollment.EnrollmentId, ct);
         }
 
         public async Task<EnrollmentDto> GetByIdAsync(int enrollmentId, CancellationToken ct = default)
@@ -75,109 +74,22 @@ namespace SchoolManagement.BL.Services
                 .Select(EnrollmentDto.Projection)
                 .FirstOrDefaultAsync(ct)?? throw AppException.NotFound("Enrollment not found.");
         }
-        public async Task<List<EnrollmentDocumentDto>> GetUploadedDocumentsAsync(
-        int enrollmentId,
-        CancellationToken ct = default)
-        {
-            var enrollment = await _context.Enrollments
-                .AsNoTracking()
-                .Where(e => e.EnrollmentId == enrollmentId)
-                .Select(e => new
-                {
-                    e.StudentId,
-                    StageId = e.Section.Class.StageId
-                })
-                .FirstOrDefaultAsync(ct);
+        public Task<List<EnrollmentDocumentDto>> GetDocumentChecklistAsync(
+        int enrollmentId, CancellationToken ct = default) =>
+        LoadDocumentsAsync(enrollmentId, requiredOnly: false, uploadedOnly: false, ct);
+        public Task<List<EnrollmentDocumentDto>> GetRequiredDocumentsAsync(
+        int enrollmentId, CancellationToken ct = default) =>
+        LoadDocumentsAsync(enrollmentId, requiredOnly: true, uploadedOnly: false, ct);
 
-            if (enrollment == null)
-                throw AppException.NotFound("Enrollment not found.");
+        public Task<List<EnrollmentDocumentDto>> GetUploadedDocumentsAsync(
+            int enrollmentId, CancellationToken ct = default) =>
+            LoadDocumentsAsync(enrollmentId, requiredOnly: false, uploadedOnly: true, ct);
 
-            return await (
-                from r in _context.RegistrationDocumentRequirements
-                where r.StageId == enrollment.StageId
-
-                join d in _context.StudentDocuments
-                    on new { enrollment.StudentId, r.DocumentTypeId }
-                    equals new { d.StudentId, d.DocumentTypeId }
-
-                orderby r.DocumentTypeId
-
-                select new EnrollmentDocumentDto
-                {
-                    RequirementId = r.RequirementId,
-                    DocumentTypeId = r.DocumentTypeId,
-                    DocumentTypeName = r.DocumentType.Name,
-                    IsRequired = r.IsRequired,
-                    StudentDocumentId = d.StudentDocumentId,
-                    Status = (enStudentDocumentStatus)d.Status,
-                    SubmittedAt = d.SubmittedAt,
-                    VerifiedAt = d.VerifiedAt,
-                    HasFile = d.FilePath != null,
-                    Notes = d.Notes
-                }
-            ).ToListAsync(ct);
-        }
-        public async Task<List<EnrollmentDocumentDto>> GetRequiredDocumentsAsync(
-             int enrollmentId,
-             CancellationToken ct)
-        {
-            if (!await _context.Enrollments
-                .AnyAsync(e => e.EnrollmentId == enrollmentId, ct))
-            {
-                throw AppException.NotFound("Enrollment not found.");
-            }
-
-            var query =
-                from e in _context.Enrollments
-                where e.EnrollmentId == enrollmentId
-
-                from r in _context.RegistrationDocumentRequirements
-                    .Where(r => r.StageId == e.Section.Class.StageId
-                             && r.IsRequired)
-
-                join d in _context.StudentDocuments
-                    on new { e.StudentId, r.DocumentTypeId }
-                    equals new { d.StudentId, d.DocumentTypeId }
-                    into studentDocs
-
-                from d in studentDocs.DefaultIfEmpty()
-
-                orderby r.DocumentTypeId
-
-                select new EnrollmentDocumentDto
-                {
-                    RequirementId = r.RequirementId,
-                    DocumentTypeId = r.DocumentTypeId,
-                    DocumentTypeName = r.DocumentType.Name,
-                    IsRequired = r.IsRequired,
-
-                    StudentDocumentId = d != null
-                        ? d.StudentDocumentId
-                        : (int?)null,
-
-                    Status = d != null
-                        ? (enStudentDocumentStatus)d.Status
-                        : enStudentDocumentStatus.NotSubmitted,
-
-                    SubmittedAt = d != null ? d.SubmittedAt : null,
-                    VerifiedAt = d != null ? d.VerifiedAt : null,
-
-                    HasFile = d != null && d.FilePath != null,
-
-                    Notes = d != null ? d.Notes : null
-                };
-
-            return await query.ToListAsync(ct);
-        }
         private async Task<List<EnrollmentDocumentDto>> LoadDocumentsAsync(
-            int enrollmentId,
-            CancellationToken ct)
+            int enrollmentId, bool requiredOnly, bool uploadedOnly, CancellationToken ct)
         {
-            if (!await _context.Enrollments
-                .AnyAsync(e => e.EnrollmentId == enrollmentId, ct))
-            {
+            if (!await _context.Enrollments.AnyAsync(e => e.EnrollmentId == enrollmentId, ct))
                 throw AppException.NotFound("Enrollment not found.");
-            }
 
             var query =
                 from e in _context.Enrollments
@@ -185,36 +97,29 @@ namespace SchoolManagement.BL.Services
 
                 from r in _context.RegistrationDocumentRequirements
                     .Where(r => r.StageId == e.Section.Class.StageId)
+                where !requiredOnly || r.IsRequired
 
                 join d in _context.StudentDocuments
                     on new { e.StudentId, r.DocumentTypeId }
                     equals new { d.StudentId, d.DocumentTypeId }
                     into studentDocs
-
                 from d in studentDocs.DefaultIfEmpty()
+                where !uploadedOnly || d != null
 
                 orderby r.DocumentTypeId
-
                 select new EnrollmentDocumentDto
                 {
                     RequirementId = r.RequirementId,
                     DocumentTypeId = r.DocumentTypeId,
                     DocumentTypeName = r.DocumentType.Name,
                     IsRequired = r.IsRequired,
-
-                    StudentDocumentId = d != null
-                        ? d.StudentDocumentId
-                        : (int?)null,
-
+                    StudentDocumentId = d != null ? d.StudentDocumentId : (int?)null,
                     Status = d != null
                         ? (enStudentDocumentStatus)d.Status
                         : enStudentDocumentStatus.NotSubmitted,
-
                     SubmittedAt = d != null ? d.SubmittedAt : null,
                     VerifiedAt = d != null ? d.VerifiedAt : null,
-
                     HasFile = d != null && d.FilePath != null,
-
                     Notes = d != null ? d.Notes : null
                 };
 
@@ -223,7 +128,7 @@ namespace SchoolManagement.BL.Services
 
         public async Task<EnrollmentReadinessDto> GetReadinessAsync(int enrollmentId, CancellationToken ct = default)
         {
-            var documents = await LoadDocumentsAsync(enrollmentId, ct);
+            var documents = await GetRequiredDocumentsAsync(enrollmentId, ct);
 
             var missing = documents
                 .Where(d => d.IsRequired && d.Status != enStudentDocumentStatus.Verified)

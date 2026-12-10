@@ -47,5 +47,10 @@ namespace SchoolManagementAPI.Controllers
         public async Task<ActionResult<EnrollmentReadinessDto>> GetReadiness(
             int enrollmentId, CancellationToken ct)
             => Ok(await _enrollmentService.GetReadinessAsync(enrollmentId, ct));
+
+        [HttpGet("{enrollmentId:int}/documents/checklist")]
+        public async Task<ActionResult<List<EnrollmentDocumentDto>>> GetDocumentChecklist(
+    int enrollmentId, CancellationToken ct)
+    => Ok(await _enrollmentService.GetDocumentChecklistAsync(enrollmentId, ct));
     }
 }
