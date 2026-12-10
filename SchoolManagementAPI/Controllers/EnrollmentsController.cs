@@ -33,10 +33,15 @@ namespace SchoolManagementAPI.Controllers
             int enrollmentId, CancellationToken ct)
             => Ok(await _enrollmentService.GetByIdAsync(enrollmentId, ct));
 
-        [HttpGet("{enrollmentId:int}/documents")]
-        public async Task<ActionResult<List<EnrollmentDocumentDto>>> GetDocuments(
+        [HttpGet("{enrollmentId:int}/required-documents")]
+        public async Task<ActionResult<List<EnrollmentDocumentDto>>> GetRequiredDocuments(
             int enrollmentId, CancellationToken ct)
-            => Ok(await _enrollmentService.GetDocumentsAsync(enrollmentId, ct));
+            => Ok(await _enrollmentService.GetRequiredDocumentsAsync(enrollmentId, ct));
+
+        [HttpGet("{enrollmentId:int}/uploaded-documents")]
+        public async Task<ActionResult<List<EnrollmentDocumentDto>>> GetUploadedDocuments(
+            int enrollmentId, CancellationToken ct)
+            => Ok(await _enrollmentService.GetUploadedDocumentsAsync(enrollmentId, ct));
 
         [HttpGet("{enrollmentId:int}/readiness")]
         public async Task<ActionResult<EnrollmentReadinessDto>> GetReadiness(

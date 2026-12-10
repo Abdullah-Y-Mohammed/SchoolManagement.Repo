@@ -47,7 +47,7 @@ namespace SchoolManagementAPI.Controllers
             int studentId, int documentId, StudentDocumentReviewDto dto, CancellationToken ct)
             => Ok(await service.ReviewAsync(studentId, documentId, dto, ct));
 
-        [HttpGet("{documentId:int}/file", Name = "DownloadStudentDocumentFile")]
+        [HttpGet("{documentId:int}/downloadfile", Name = "DownloadStudentDocumentFile")]
         public async Task<IActionResult> DownloadFile(
             int studentId, int documentId, CancellationToken ct)
         {
