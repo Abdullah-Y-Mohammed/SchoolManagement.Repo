@@ -55,7 +55,7 @@ namespace SchoolManagement.BL.Services
                 AcademicYearId = yearId,
                 SectionId = sectionId,
                 Status = (byte)enEnrollmentStatus.Pending,
-                RegistrationStartedAt = DateTime.Now,
+                RegistrationStartedAt = DateTime.UtcNow,
                 CreatedByUserId = _currentUser.UserId
             };
 
@@ -140,7 +140,7 @@ namespace SchoolManagement.BL.Services
                 if (!readiness.CanActivate) continue;
 
                 enrollment.Status = (byte)enEnrollmentStatus.Completed;
-                enrollment.RegistrationCompletedAt = DateTime.Now;
+                enrollment.RegistrationCompletedAt = DateTime.UtcNow;
             }
 
             await _context.SaveChangesAsync(ct);

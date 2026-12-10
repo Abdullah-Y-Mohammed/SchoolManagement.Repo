@@ -64,17 +64,6 @@ namespace SchoolManagement.BL.DTOs.EnrollmentDocuments
     public record StudentDocumentUploadDto(
         byte DocumentTypeId, Stream Content, string FileName, long Length, string? Notes);
 
-    public class StudentDocumentUploadRequest
-    {
-        [Required, Range(1, byte.MaxValue)]
-        public byte? DocumentTypeId { get; set; }
-
-        [Required]
-        public IFormFile File { get; set; } = null!;
-
-        [MaxLength(255)]
-        public string? Notes { get; set; }
-    }
 
     // داخل الـ Controller:
     // await using var stream = request.File.OpenReadStream();
