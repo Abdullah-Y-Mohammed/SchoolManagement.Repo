@@ -1,0 +1,46 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using SchoolManagement.BL.DTOs.Enrollments;
+using SchoolManagement.BL.Security;
+using SchoolManagement.BL.Services;
+
+namespace SchoolManagementAPI.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize(Roles = AppRoles.Admin)]
+    public class EnrollmentsController : ControllerBase
+    {
+        private readonly IEnrollmentService _enrollmentService;
+
+        public EnrollmentsController(IEnrollmentService enrollmentService)
+        {
+            _enrollmentService = enrollmentService;
+        }
+
+        [HttpPost(Name ="CreateEnrollment")]
+        public async Task<ActionResult<EnrollmentDto>> Create(
+        EnrollmentCreateDto dto, CancellationToken ct)
+        {
+            var created = await _enrollmentService.CreateAsync(dto, ct);
+            return CreatedAtAction(nameof(GetById),
+                new { enrollmentId = created.EnrollmentId }, created);
+        }
+
+        [HttpGet("{enrollmentId:int}", Name = "GetEnrollment")]
+        public async Task<ActionResult<EnrollmentDto>> GetById(
+            int enrollmentId, CancellationToken ct)
+            => Ok(await _enrollmentService.GetByIdAsync(enrollmentId, ct));
+
+        [HttpGet("{enrollmentId:int}/documents")]
+        public async Task<ActionResult<List<EnrollmentDocumentDto>>> GetDocuments(
+            int enrollmentId, CancellationToken ct)
+            => Ok(await _enrollmentService.GetDocumentsAsync(enrollmentId, ct));
+
+        [HttpGet("{enrollmentId:int}/readiness")]
+        public async Task<ActionResult<EnrollmentReadinessDto>> GetReadiness(
+            int enrollmentId, CancellationToken ct)
+            => Ok(await _enrollmentService.GetReadinessAsync(enrollmentId, ct));
+    }
+}
