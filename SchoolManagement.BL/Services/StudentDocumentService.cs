@@ -118,7 +118,7 @@ namespace SchoolManagement.BL.Services
             }
             catch
             {
-                DeleteFile(newFile); // لا نترك ملفاً بدون سجل
+                DeleteFile(newFile);
                 throw;
             }
 

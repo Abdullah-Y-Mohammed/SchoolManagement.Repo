@@ -137,6 +137,8 @@ builder.Services.AddScoped<IRegistrationDocumentRequirementService, Registration
 builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();
 builder.Services.AddScoped<IStudentDocumentService, StudentDocumentService>();
 builder.Services.AddScoped<IFeeStructureService, FeeStructureService>();
+builder.Services.AddScoped<IFeeService, FeeService>();
+builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
