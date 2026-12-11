@@ -23,10 +23,12 @@ namespace SchoolManagement.BL.Services
     {
         private readonly SchoolDbContext _context;
         private readonly ICurrentUser _currentUser;
-        public EnrollmentService(SchoolDbContext context, ICurrentUser currentUser)
+        private readonly IFeeService _feeService;
+        public EnrollmentService(SchoolDbContext context, ICurrentUser currentUser, IFeeService feeService)
         {
             _context = context;
             _currentUser = currentUser;
+            _feeService = feeService;
         }
         public async Task<EnrollmentDto> CreateAsync(EnrollmentCreateDto dto, CancellationToken ct = default)
         {
@@ -62,6 +64,7 @@ namespace SchoolManagement.BL.Services
             };
 
             _context.Enrollments.Add(enrollment);
+            await _feeService.CreateForEnrollmentAsync(enrollment, ct);
             await _context.SaveChangesAsync(ct);
             return await GetByIdAsync(enrollment.EnrollmentId, ct);
         }
