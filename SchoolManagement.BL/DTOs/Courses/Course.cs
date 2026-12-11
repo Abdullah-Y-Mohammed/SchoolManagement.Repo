@@ -18,4 +18,8 @@ namespace SchoolManagement.BL.DTOs.Courses
         public string? Name { get; set; }
 
     }
+    public class UpdateCourseDto
+    {
+        public string Name { get; set; } = null!;
+    }
 }
