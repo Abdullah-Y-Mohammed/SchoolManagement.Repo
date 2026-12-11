@@ -131,14 +131,17 @@ namespace SchoolManagement.BL.Services
             var documents = await GetRequiredDocumentsAsync(enrollmentId, ct);
 
             var missing = documents
-                .Where(d => d.IsRequired && d.Status != enStudentDocumentStatus.Verified)
+                .Where(d => d.Status != enStudentDocumentStatus.Verified)
                 .Select(d => d.DocumentTypeName)
                 .ToList();
-
+            var firstInstallmentPaid = await _context.Installments.AnyAsync(i =>
+                i.Fee.EnrollmentId == enrollmentId &&
+                i.InstallmentNo == 1 &&
+                i.Status == (byte)enInstallmentStatus.Paid, ct);
             return new EnrollmentReadinessDto
             {
                 MissingDocuments = missing,
-                CanActivate = missing.Count == 0
+                CanActivate = missing.Count == 0 && firstInstallmentPaid                
             };
         }
 
