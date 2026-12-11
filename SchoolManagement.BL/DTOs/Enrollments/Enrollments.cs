@@ -47,7 +47,7 @@ namespace SchoolManagement.BL.DTOs.Enrollments
 
     public class EnrollmentDocumentDto
     {
-        public int RequirementId { get; set; }
+        public int? RequirementId { get; set; }
         public byte DocumentTypeId { get; set; }
         public string DocumentTypeName { get; set; } = null!;
         public bool IsRequired { get; set; }

@@ -89,44 +89,113 @@ namespace SchoolManagement.BL.Services
             LoadDocumentsAsync(enrollmentId, requiredOnly: false, uploadedOnly: true, ct);
 
         private async Task<List<EnrollmentDocumentDto>> LoadDocumentsAsync(
-            int enrollmentId, bool requiredOnly, bool uploadedOnly, CancellationToken ct)
+    int enrollmentId, bool requiredOnly, bool uploadedOnly, CancellationToken ct)
         {
-            if (!await _context.Enrollments.AnyAsync(e => e.EnrollmentId == enrollmentId, ct))
-                throw AppException.NotFound("Enrollment not found.");
+            var enrollment = await _context.Enrollments
+                .Where(e => e.EnrollmentId == enrollmentId)
+                .Select(e => new { e.StudentId, StageId = e.Section.Class.StageId })
+                .FirstOrDefaultAsync(ct)
+                ?? throw AppException.NotFound("Enrollment not found.");
 
-            var query =
-                from e in _context.Enrollments
-                where e.EnrollmentId == enrollmentId
-
-                from r in _context.RegistrationDocumentRequirements
-                    .Where(r => r.StageId == e.Section.Class.StageId)
-                where !requiredOnly || r.IsRequired
-
-                join d in _context.StudentDocuments
-                    on new { e.StudentId, r.DocumentTypeId }
-                    equals new { d.StudentId, d.DocumentTypeId }
-                    into studentDocs
-                from d in studentDocs.DefaultIfEmpty()
-                where !uploadedOnly || d != null
-
-                orderby r.DocumentTypeId
-                select new EnrollmentDocumentDto
+            // 1) متطلبات المرحلة
+            var requirements = await _context.RegistrationDocumentRequirements
+                .AsNoTracking()
+                .Where(r => r.StageId == enrollment.StageId)
+                .Select(r => new
                 {
-                    RequirementId = r.RequirementId,
-                    DocumentTypeId = r.DocumentTypeId,
+                    r.RequirementId,
+                    r.DocumentTypeId,
                     DocumentTypeName = r.DocumentType.Name,
-                    IsRequired = r.IsRequired,
-                    StudentDocumentId = d != null ? d.StudentDocumentId : (int?)null,
-                    Status = d != null
-                        ? (enStudentDocumentStatus)d.Status
-                        : enStudentDocumentStatus.NotSubmitted,
-                    SubmittedAt = d != null ? d.SubmittedAt : null,
-                    VerifiedAt = d != null ? d.VerifiedAt : null,
-                    HasFile = d != null && d.FilePath != null,
-                    Notes = d != null ? d.Notes : null
-                };
+                    r.IsRequired
+                })
+                .ToListAsync(ct);
 
-            return await query.ToListAsync(ct);
+            // 2) كل مستندات الطالب (مطلوبة أو لا)
+            var docs = await _context.StudentDocuments
+                .AsNoTracking()
+                .Where(d => d.StudentId == enrollment.StudentId)
+                .Select(d => new
+                {
+                    d.StudentDocumentId,
+                    d.DocumentTypeId,
+                    DocumentTypeName = d.DocumentType.Name,
+                    d.Status,
+                    d.SubmittedAt,
+                    d.VerifiedAt,
+                    HasFile = d.FilePath != null,
+                    d.Notes
+                })
+                .ToListAsync(ct);
+
+            var docsByType = docs.ToLookup(d => d.DocumentTypeId);
+            var result = new List<EnrollmentDocumentDto>();
+
+            // أ) المتطلبات (مع مستنداتها إن وُجدت)
+            foreach (var r in requirements)
+            {
+                if (requiredOnly && !r.IsRequired) continue;
+
+                var matched = docsByType[r.DocumentTypeId].ToList();
+
+                if (matched.Count == 0)
+                {
+                    if (uploadedOnly) continue;
+
+                    result.Add(new EnrollmentDocumentDto
+                    {
+                        RequirementId = r.RequirementId,
+                        DocumentTypeId = r.DocumentTypeId,
+                        DocumentTypeName = r.DocumentTypeName,
+                        IsRequired = r.IsRequired,
+                        StudentDocumentId = null,
+                        Status = enStudentDocumentStatus.NotSubmitted,
+                        HasFile = false
+                    });
+                    continue;
+                }
+
+                foreach (var d in matched)
+                {
+                    result.Add(new EnrollmentDocumentDto
+                    {
+                        RequirementId = r.RequirementId,
+                        DocumentTypeId = r.DocumentTypeId,
+                        DocumentTypeName = r.DocumentTypeName,
+                        IsRequired = r.IsRequired,
+                        StudentDocumentId = d.StudentDocumentId,
+                        Status = (enStudentDocumentStatus)d.Status,
+                        SubmittedAt = d.SubmittedAt,
+                        VerifiedAt = d.VerifiedAt,
+                        HasFile = d.HasFile,
+                        Notes = d.Notes
+                    });
+                }
+            }
+
+            // ب) مستندات مرفوعة ليس لها متطلب في هذه المرحلة
+            if (!requiredOnly)
+            {
+                var requirementTypeIds = requirements.Select(r => r.DocumentTypeId).ToHashSet();
+
+                foreach (var d in docs.Where(d => !requirementTypeIds.Contains(d.DocumentTypeId)))
+                {
+                    result.Add(new EnrollmentDocumentDto
+                    {
+                        RequirementId = null,               // لا يوجد متطلب
+                        DocumentTypeId = d.DocumentTypeId,
+                        DocumentTypeName = d.DocumentTypeName,
+                        IsRequired = false,
+                        StudentDocumentId = d.StudentDocumentId,
+                        Status = (enStudentDocumentStatus)d.Status,
+                        SubmittedAt = d.SubmittedAt,
+                        VerifiedAt = d.VerifiedAt,
+                        HasFile = d.HasFile,
+                        Notes = d.Notes
+                    });
+                }
+            }
+
+            return result.OrderBy(x => x.DocumentTypeId).ToList();
         }
 
         public async Task<EnrollmentReadinessDto> GetReadinessAsync(int enrollmentId, CancellationToken ct = default)
