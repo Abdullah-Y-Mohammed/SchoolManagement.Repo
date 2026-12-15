@@ -8,6 +8,7 @@ namespace SchoolManagement.BL.Services
 {
     public interface ICourseService
     {
+        Task<List<CourseDto>> GetAllCourses(CancellationToken ct);
         Task<CourseDto> GetCourseByIdAsync(byte courseId, CancellationToken ct = default);
         Task<CourseDto> CreateCourseAsync(CreateCourseDto dto, CancellationToken ct = default);
         Task<CourseDto> UpdateCourseAsync(byte courseId, UpdateCourseDto dto, CancellationToken ct = default);
@@ -24,6 +25,18 @@ namespace SchoolManagement.BL.Services
             _currentUser = currentUser;
         }
 
+        public async Task<List<CourseDto>> GetAllCourses(CancellationToken ct)
+        {
+            return await _dbContext.Courses
+                .AsNoTracking()
+                .Select(s => new CourseDto
+                { CourseId = s.CourseId,
+                  Name = s.Name,
+                  CreatedByUsername = s.CreatedByUser != null ? s.CreatedByUser.Username : null
+
+                })
+                .ToListAsync(ct);
+        }
         public async Task<CourseDto> GetCourseByIdAsync(byte courseId, CancellationToken ct = default)
         {
             var course = await _dbContext.Courses

@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using SchoolManagement.DAL.Entities;
+using System.ComponentModel.DataAnnotations;
 
 
 

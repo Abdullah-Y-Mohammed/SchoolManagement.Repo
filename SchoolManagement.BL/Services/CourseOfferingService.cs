@@ -90,18 +90,27 @@ namespace SchoolManagement.BL.Services
         {
             var courseOffering = await _context.CourseOfferings
                 .FirstOrDefaultAsync(co => co.CourseOfferingId == courseOfferingId, ct) ?? throw AppException.NotFound("Course offering not found");
-            var ClassCourseId = dto.ClassCourseId ?? throw AppException.BadRequest("ClassCourseId is required.");
-            var AcademicTermId = dto.AcademicTermId ?? throw AppException.BadRequest("AcademicTermId is required.");
+            if (!await _context.ClassCourses
+            .AnyAsync(cc => cc.ClassCourseId == dto.ClassCourseId, ct))
+            {
+                throw AppException.BadRequest("ClassCourseId does not exist.");
+            }
+
+            if (!await _context.AcademicTerms
+                .AnyAsync(at => at.AcademicTermId == dto.AcademicTermId, ct))
+            {
+                throw AppException.BadRequest("AcademicTermId does not exist.");
+            }
             var IsAcademicYearActive = await _context.AcademicTerms
             .AnyAsync(at =>
-            at.AcademicTermId == AcademicTermId &&
+            at.AcademicTermId == dto.AcademicTermId &&
             at.AcademicYear.IsActive, ct);
             if (!IsAcademicYearActive)
             {
                 throw AppException.BadRequest("Cannot update course offering for an inactive academic year.");
             }
-            courseOffering.ClassCourseId = ClassCourseId;
-            courseOffering.AcademicTermId = AcademicTermId;
+            courseOffering.ClassCourseId = dto.ClassCourseId;
+            courseOffering.AcademicTermId = dto.AcademicTermId;
             await _context.SaveChangesAsync(ct);
             return await GetByIdAsync(courseOffering.CourseOfferingId, ct);
         }

@@ -22,7 +22,7 @@ namespace SchoolManagement.BL.DTOs.Courses
     }
     public class UpdateCourseOfferingDto
     {
-        [Required, Range(1, int.MaxValue)] public int? AcademicTermId { get; set; }
-        [Required, Range(1, int.MaxValue)] public int? ClassCourseId { get; set; }
+        [Required, Range(1, int.MaxValue)] public int AcademicTermId { get; set; }
+        [Required, Range(1, int.MaxValue)] public int ClassCourseId { get; set; }
     }
 }

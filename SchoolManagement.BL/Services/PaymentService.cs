@@ -81,7 +81,7 @@ namespace SchoolManagement.BL.Services
             // 5. إنشاء الدفعة
             var payment = new Payment
             {
-                InstallmentId = installment.InstallmentId,
+                InstallmentId = dto.InstallmentId,
                 Amount = dto.Amount,
                 PaidDate = DateTime.UtcNow,
                 PaymentMethod = dto.PaymentMethod,
