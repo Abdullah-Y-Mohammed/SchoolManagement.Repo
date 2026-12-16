@@ -66,6 +66,25 @@ namespace SchoolManagement.BL.Services
             var ClassCourseId = dto.ClassCourseId ?? throw AppException.BadRequest("ClassCourseId is required.");
             var AcademicTermId = dto.AcademicTermId ?? throw AppException.BadRequest("AcademicTermId is required.");
 
+            var IsClassCourseExist = await _context.ClassCourses
+            .AnyAsync(course => course.ClassCourseId == ClassCourseId);
+
+            var IsAcademicTermExist = await _context.AcademicTerms
+                .AnyAsync(term => term.AcademicTermId == AcademicTermId);
+
+            if (!IsClassCourseExist && !IsAcademicTermExist)
+            {
+                throw AppException.NotFound("ClassCourseId and AcademicTermId are not found");
+            }
+            else if (!IsClassCourseExist)
+            {
+                throw AppException.NotFound("ClassCourseId is not found");
+            }
+            else if (!IsAcademicTermExist)
+            {
+                throw AppException.NotFound("AcademicTermId is not found");
+            }
+
             var IsAcademicYearActive = await _context.AcademicTerms
             .AnyAsync(at =>
             at.AcademicTermId == AcademicTermId &&
