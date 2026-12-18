@@ -37,6 +37,8 @@ namespace SchoolManagement.BL.Services
                 })
                 .ToListAsync(ct);
         }
+
+
         public async Task<CourseDto> GetCourseByIdAsync(byte courseId, CancellationToken ct = default)
         {
             var course = await _dbContext.Courses
