@@ -36,11 +36,9 @@ namespace SchoolManagement.BL.DTOs.Courses
 
     public class CreateStudentCourseEnrollmentDTO
     {
-        public int CourseOfferingId { get; set; }
+        public int? CourseOfferingId { get; set; }
 
-        public int EnrollmentId { get; set; }
-
-        public byte Status { get; set; }
+        public int? EnrollmentId { get; set; }
     }
 
     public class UpdateStudentCourseEnrollmentDTO
