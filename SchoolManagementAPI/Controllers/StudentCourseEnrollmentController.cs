@@ -1,10 +1,9 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SchoolManagement.BL.Security;
 using SchoolManagement.BL.Services;
-using SchoolManagement.BL;
 using SchoolManagement.BL.DTOs.Courses;
-using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace SchoolManagementAPI.Controllers
 {
@@ -15,45 +14,56 @@ namespace SchoolManagementAPI.Controllers
     {
         private readonly IStudentCourseEnrollmentService _service;
 
-
-        public StudentCourseEnrollmentController(IStudentCourseEnrollmentService service)
+        public StudentCourseEnrollmentController(
+            IStudentCourseEnrollmentService service)
         {
             _service = service;
         }
 
-        [HttpGet(Name = "GetAll")]
-
-        public async Task<ActionResult<List<StudentCourseEnrollmentDTO>>> GetAllAsync(CancellationToken ct = default)
+        [HttpGet(Name = "GetAllStudentCourseEnrollments")]
+        public async Task<ActionResult<List<StudentCourseEnrollmentDTO>>> GetAllAsync(
+            CancellationToken ct = default)
         {
-            return await _service.GetAllStudentCourseEnrollmentAsync(ct);
+            return Ok(await _service.GetAllStudentCourseEnrollmentAsync(ct));
         }
 
-        [HttpGet("{ID:int}",Name = "GetByID")]
-        public async Task<ActionResult<StudentCourseEnrollmentDTO>> GetByIDAsync(int ID,CancellationToken ct = default)
+        [HttpGet("{id:int}", Name = "GetStudentCourseEnrollmentById")]
+        public async Task<ActionResult<StudentCourseEnrollmentDTO>> GetByIDAsync(
+            int id, CancellationToken ct = default)
         {
-            return await _service.GetStudentCourseEnrollmentByIDAsync(ID,ct);
+            return Ok(await _service.GetStudentCourseEnrollmentByIDAsync(id, ct));
         }
 
         [HttpPost(Name = "EnrollmentStudentToCourse")]
-        public async Task<ActionResult<StudentCourseEnrollmentDTO>> EnrollmentStudentCourse(CreateStudentCourseEnrollmentDTO dto,CancellationToken ct = default)
+        public async Task<ActionResult<StudentCourseEnrollmentDTO>> EnrollmentStudentCourse(
+            CreateStudentCourseEnrollmentDTO dto,
+            CancellationToken ct = default)
         {
-            var createdStudentCourseEnrollment = await _service.EntollmentStudentToCourseAsync(dto, ct);
-            return CreatedAtAction(nameof(GetByIDAsync),new {id = createdStudentCourseEnrollment.StudentCourseEnrollmentId},createdStudentCourseEnrollment);
+            var createdStudentCourseEnrollment =
+                await _service.EntollmentStudentToCourseAsync(dto, ct);
+
+            return CreatedAtRoute(
+                "GetStudentCourseEnrollmentById",
+                new { id = createdStudentCourseEnrollment.StudentCourseEnrollmentId },
+                createdStudentCourseEnrollment);
         }
 
-        [HttpPut("{ID:int}",Name = "UpdateStudentCourseEnrollment")]
-        public async Task<ActionResult<StudentCourseEnrollmentDTO>> UpdateStudentCourseEnrollment(int ID,UpdateStudentCourseEnrollmentDTO dto,CancellationToken ct = default)
+        [HttpPut("{id:int}", Name = "UpdateStudentCourseEnrollment")]
+        public async Task<ActionResult<StudentCourseEnrollmentDTO>> UpdateStudentCourseEnrollment(
+            int id,
+            UpdateStudentCourseEnrollmentDTO dto,
+            CancellationToken ct = default)
         {
-            var Update = await _service.UpdateStudentCourseEnrollmentAsync(ID,dto,ct);
-            return Ok(Update);
+            var updated = await _service.UpdateStudentCourseEnrollmentAsync(id, dto, ct);
+            return Ok(updated);
         }
 
-        [HttpDelete("{ID:int}",Name = "DeleteStudentCourseEnrollment")]
-        public async Task<ActionResult> DeleteStudentCourseEnrollment(int ID,CancellationToken ct = default)
+        [HttpDelete("{id:int}", Name = "DeleteStudentCourseEnrollment")]
+        public async Task<IActionResult> DeleteStudentCourseEnrollment(
+            int id, CancellationToken ct = default)
         {
-            await _service.DeleteEnrollmentToCourseAsync(ID,ct);
+            await _service.DeleteEnrollmentToCourseAsync(id, ct);
             return NoContent();
         }
-
     }
 }

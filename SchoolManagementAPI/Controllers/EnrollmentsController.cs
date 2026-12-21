@@ -19,6 +19,13 @@ namespace SchoolManagementAPI.Controllers
             _enrollmentService = enrollmentService;
         }
 
+        [HttpGet(Name = "Get All Enrollments")]
+
+        public async Task<ActionResult<List<EnrollmentDto>>> GetAllEnrollments(CancellationToken ct)
+        {
+            return Ok(await _enrollmentService.GetAllEnrollments(ct));
+        }
+
         [HttpPost(Name ="CreateEnrollment")]
         public async Task<ActionResult<EnrollmentDto>> Create(
         EnrollmentCreateDto dto, CancellationToken ct)

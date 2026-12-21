@@ -16,7 +16,6 @@ namespace SchoolManagement.BL.DTOs.Courses
         public byte Status { get; set; }
 
         public int? CreatedByUserId { get; set; }
-        public Enrollment Enrollment { get; set; } = null!;
         public int StudentId { get; set; }
         public string ClassName { get; set; } = null!;
 

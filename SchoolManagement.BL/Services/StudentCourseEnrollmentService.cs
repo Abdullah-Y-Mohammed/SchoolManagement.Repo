@@ -45,40 +45,60 @@ namespace SchoolManagement.BL.Services
             return StudentCourseEnrollment;
         }
 
-        public async Task<StudentCourseEnrollmentDTO> EntollmentStudentToCourseAsync(CreateStudentCourseEnrollmentDTO dto, CancellationToken ct = default)
+        public async Task<StudentCourseEnrollmentDTO> EntollmentStudentToCourseAsync(
+    CreateStudentCourseEnrollmentDTO dto, CancellationToken ct = default)
         {
-            var CourseOfferingId = dto.CourseOfferingId ?? throw AppException.BadRequest("CourseOfferingId is required");
-            var EnrollmentId = dto.EnrollmentId ?? throw AppException.BadRequest("EnrollmentId is required");
+            var courseOfferingId = dto.CourseOfferingId
+                ?? throw AppException.BadRequest("CourseOfferingId is required");
+            var enrollmentId = dto.EnrollmentId
+                ?? throw AppException.BadRequest("EnrollmentId is required");
 
-            var IsCourseOfferingExist = await _context.CourseOfferings.AnyAsync(c => c.CourseOfferingId == CourseOfferingId);
-            var IsEnrollmentExist = await _context.Enrollments.AnyAsync(e => e.EnrollmentId == EnrollmentId);
+            // صف الطالب عبر الشعبة (يعمل كفحص وجود أيضاً)
+            var enrollmentClassId = await _context.Enrollments
+                .Where(e => e.EnrollmentId == enrollmentId)
+                .Select(e => (int?)e.Section.ClassId)
+                .FirstOrDefaultAsync(ct)
+                ?? throw AppException.NotFound("EnrollmentId is not found");
 
-            if(!IsCourseOfferingExist && !IsEnrollmentExist)
+            // صف المادة عبر ClassCourse
+            var offeringClassId = await _context.CourseOfferings
+                .Where(o => o.CourseOfferingId == courseOfferingId)
+                .Select(o => (int?)o.ClassCourse.ClassId)
+                .FirstOrDefaultAsync(ct)
+                ?? throw AppException.NotFound("CourseOfferingId is not found");
+
+            if (enrollmentClassId != offeringClassId)
+                throw AppException.BadRequest("Cannot enroll the student: the course belongs to a different class");
+
+            var alreadyRegistered = await _context.StudentCourseEnrollments
+                .AnyAsync(s => s.CourseOfferingId == courseOfferingId
+                            && s.EnrollmentId == enrollmentId, ct);
+            if (alreadyRegistered)
+                throw AppException.BadRequest("Student is already registered in this course");
+
+            var isEnrollmentCompleted = await _context.Enrollments
+                .AnyAsync(e => e.EnrollmentId == enrollmentId
+                    && e.Status == (byte)enEnrollmentStatus.Completed
+                    && e.RegistrationCompletedAt != null);
+
+            if (!isEnrollmentCompleted)
             {
-                throw AppException.NotFound("EnrollmentId and CourseOfferingId are not found");
-            }
-            else if (!IsCourseOfferingExist)
-            {
-                throw AppException.NotFound("CourseOfferingId is not found");
-            }
-            else if (!IsEnrollmentExist)
-            {
-                throw AppException.NotFound("IsEnrollmentExist is not found");
+                throw AppException.BadRequest("This Enrollment is not Complete");
             }
 
-            var StudentCourseEnrollment = new StudentCourseEnrollment
+            var entity = new StudentCourseEnrollment
             {
-                CourseOfferingId = CourseOfferingId,
-                EnrollmentId = EnrollmentId,
+                CourseOfferingId = courseOfferingId,
+                EnrollmentId = enrollmentId,
+                Status = (byte)enStudentCourseEnrollmentStatus.Registered,
                 CreatedByUserId = _current.UserId
             };
 
-            _context.StudentCourseEnrollments.Add(StudentCourseEnrollment);
+            _context.StudentCourseEnrollments.Add(entity);
             await _context.SaveChangesAsync(ct);
 
-            return await GetStudentCourseEnrollmentByIDAsync(StudentCourseEnrollment.StudentCourseEnrollmentId,ct);
+            return await GetStudentCourseEnrollmentByIDAsync(entity.StudentCourseEnrollmentId, ct);
         }
-
         public async Task<StudentCourseEnrollmentDTO> UpdateStudentCourseEnrollmentAsync(int ID,UpdateStudentCourseEnrollmentDTO dto,
             CancellationToken ct = default)
         {

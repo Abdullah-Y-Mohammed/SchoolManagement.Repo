@@ -10,6 +10,7 @@ namespace SchoolManagement.BL.Services
 {
     public interface IEnrollmentService
     {
+        Task<List<EnrollmentDto>> GetAllEnrollments(CancellationToken ct = default);
         Task<EnrollmentDto> CreateAsync(EnrollmentCreateDto dto, CancellationToken ct = default);
         Task<EnrollmentDto> GetByIdAsync(int enrollmentId, CancellationToken ct = default);
         Task<List<EnrollmentDocumentDto>> GetDocumentChecklistAsync(int enrollmentId, CancellationToken ct = default);
@@ -30,6 +31,13 @@ namespace SchoolManagement.BL.Services
             _currentUser = currentUser;
             _feeService = feeService;
         }
+
+        public async Task<List<EnrollmentDto>> GetAllEnrollments(CancellationToken ct = default)
+        {
+            return await _context.Enrollments.Select(EnrollmentDto.Projection)
+                .ToListAsync(ct);
+        }
+
         public async Task<EnrollmentDto> CreateAsync(EnrollmentCreateDto dto, CancellationToken ct = default)
         {
             var studentId = dto.StudentId!.Value;
