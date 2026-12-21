@@ -79,7 +79,7 @@ namespace SchoolManagement.BL.Services
             var isEnrollmentCompleted = await _context.Enrollments
                 .AnyAsync(e => e.EnrollmentId == enrollmentId
                     && e.Status == (byte)enEnrollmentStatus.Completed
-                    && e.RegistrationCompletedAt != null);
+                    && e.RegistrationCompletedAt != null,ct);
 
             if (!isEnrollmentCompleted)
             {

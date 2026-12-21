@@ -13,7 +13,7 @@ namespace SchoolManagement.BL.Services
 {
    public interface ITeacherCourseAssignmentService
     {
-        Task<List<TeacherCourseAssignmentDTO>> GetAllTeachersInCourses(CancellationToken ct = default);
+        Task<List<TeacherCourseAssignmentDTO>> GetAllTeachersAssignmentInCourses(CancellationToken ct = default);
         Task<TeacherCourseAssignmentDTO> CreateTeacherAssignment(CreateTeacherCourseAssignmentDTO dto, CancellationToken ct = default);
         Task<TeacherCourseAssignmentDTO> UpdateTeacherAssignment(int AssignmentId,UpdateTeacherCourseAssignmentDTO dto, CancellationToken ct = default);
         Task<TeacherCourseAssignmentDTO> GetTeacherAssignmentById(int AssignmentId,CancellationToken ct = default);
@@ -33,10 +33,10 @@ namespace SchoolManagement.BL.Services
             _current = current;
         }
 
-        public async Task<List<TeacherCourseAssignmentDTO>> GetAllTeachersInCourses(CancellationToken ct = default)
+        public async Task<List<TeacherCourseAssignmentDTO>> GetAllTeachersAssignmentInCourses(CancellationToken ct = default)
         {
             return await _context.TeacherCourseAssignments
-                .Select(TeacherCourseAssignmentDTO.projection)
+                .Select(TeacherCourseAssignmentDTO.Projection)
                 .ToListAsync(ct);
         }
 
@@ -46,8 +46,8 @@ namespace SchoolManagement.BL.Services
             var teacherID = dto.TeacherId ?? throw AppException.BadRequest("TeacherId is required");
             var courseofferingID = dto.CourseOfferingId ?? throw AppException.BadRequest("CourseOfferingId is required");
 
-            var IsteacherExist = await _context.Teachers.AnyAsync(t=>t.TeacherId == teacherID);
-            var IscourseofferingExist = await _context.CourseOfferings.AnyAsync(c=>c.CourseOfferingId == courseofferingID);
+            var IsteacherExist = await _context.Teachers.AnyAsync(t=>t.TeacherId == teacherID,ct);
+            var IscourseofferingExist = await _context.CourseOfferings.AnyAsync(c=>c.CourseOfferingId == courseofferingID,ct);
 
             if (!IsteacherExist)
             {
@@ -59,7 +59,7 @@ namespace SchoolManagement.BL.Services
             }
 
             var IsTeacherAssignmentExist = await _context.TeacherCourseAssignments
-                .AnyAsync(t => t.TeacherId == teacherID && t.CourseOfferingId == courseofferingID);
+                .AnyAsync(t => t.TeacherId == teacherID && t.CourseOfferingId == courseofferingID,ct);
 
             if (IsTeacherAssignmentExist)
             {
@@ -74,14 +74,14 @@ namespace SchoolManagement.BL.Services
             };
 
             _context.TeacherCourseAssignments.Add(TeacherAssignment);
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(ct);
             return await GetTeacherAssignmentById(TeacherAssignment.TeacherCourseAssignmentId,ct);
         }
 
         public async Task<TeacherCourseAssignmentDTO> GetTeacherAssignmentById(int AssignmentId, CancellationToken ct = default)
         {
             return await _context.TeacherCourseAssignments
-                .Select(TeacherCourseAssignmentDTO.projection)
+                .Select(TeacherCourseAssignmentDTO.Projection)
                 .FirstOrDefaultAsync(t=>t.TeacherCourseAssignmentId == AssignmentId,ct)??
                 throw AppException.NotFound("This Assignment is not found");
         }

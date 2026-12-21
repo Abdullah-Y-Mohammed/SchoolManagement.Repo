@@ -16,7 +16,7 @@ namespace SchoolManagement.BL.DTOs.TeacherAssignment
 
         public int? CreatedByUserId { get; set; }
 
-        public static Expression<Func<TeacherCourseAssignment, TeacherCourseAssignmentDTO>> projection =>
+        public static Expression<Func<TeacherCourseAssignment, TeacherCourseAssignmentDTO>> Projection =>
             p => new TeacherCourseAssignmentDTO
             {
                 TeacherCourseAssignmentId = p.TeacherCourseAssignmentId,
