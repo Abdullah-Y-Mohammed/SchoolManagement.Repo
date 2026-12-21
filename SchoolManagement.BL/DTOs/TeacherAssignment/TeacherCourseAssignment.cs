@@ -29,8 +29,8 @@ namespace SchoolManagement.BL.DTOs.TeacherAssignment
 
     public class CreateTeacherCourseAssignmentDTO
     {
-        public int TeacherId { get; set; }
-        public int CourseOfferingId { get; set; }
+        public int? TeacherId { get; set; }
+        public int? CourseOfferingId { get; set; }
     }
 
     public class UpdateTeacherCourseAssignmentDTO
