@@ -17,6 +17,10 @@ public partial class WeeklySchedule
 
     public int? CreatedByUserId { get; set; }
 
+    public int AcademicTermId { get; set; }
+
+    public virtual AcademicTerm AcademicTerm { get; set; } = null!;
+
     public virtual ICollection<AttendanceSession> AttendanceSessions { get; set; } = new List<AttendanceSession>();
 
     public virtual User? CreatedByUser { get; set; }

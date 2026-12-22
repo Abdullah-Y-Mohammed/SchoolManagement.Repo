@@ -719,6 +719,10 @@ public partial class SchoolDbContext : DbContext
             entity.Property(e => e.SecondName).HasMaxLength(50);
             entity.Property(e => e.Specialization).HasMaxLength(70);
             entity.Property(e => e.ThirdName).HasMaxLength(50);
+
+            entity.HasOne(d => d.User).WithOne(p => p.Teacher)
+                .HasForeignKey<Teacher>(d => d.UserId)
+                .HasConstraintName("FK_Teachers_Users");
         });
 
         modelBuilder.Entity<TeacherAttendance>(entity =>
@@ -792,11 +796,20 @@ public partial class SchoolDbContext : DbContext
         {
             entity.HasKey(e => e.ScheduleId).HasName("PK__WeeklySc__9C8A5B498278C85D");
 
-            entity.ToTable(tb => tb.HasTrigger("trg_WeeklySchedules_Log"));
+            entity.ToTable(tb =>
+            {
+                tb.HasTrigger("trg_WeeklySchedules_CheckTerm");
+                tb.HasTrigger("trg_WeeklySchedules_Log");
+            });
 
-            entity.HasIndex(e => new { e.SectionId, e.DayOfWeek, e.PeriodId }, "idx_WeeklySchedules_SectionId_DayOfWeek_PeriodId").IsUnique();
+            entity.HasIndex(e => new { e.SectionId, e.AcademicTermId, e.DayOfWeek, e.PeriodId }, "UX_WeeklySchedules_Section_Term_Day_Period").IsUnique();
 
             entity.HasIndex(e => e.TeacherCourseAssignmentId, "idx_WeeklySchedules_TeacherCourseAssignmentId");
+
+            entity.HasOne(d => d.AcademicTerm).WithMany(p => p.WeeklySchedules)
+                .HasForeignKey(d => d.AcademicTermId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_WeeklySchedules_AcademicTerms");
 
             entity.HasOne(d => d.CreatedByUser).WithMany(p => p.WeeklySchedules)
                 .HasForeignKey(d => d.CreatedByUserId)
