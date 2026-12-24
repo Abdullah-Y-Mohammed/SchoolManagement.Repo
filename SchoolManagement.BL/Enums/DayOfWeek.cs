@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace SchoolManagement.BL.Enums
 {
-    public enum enDayOfWeek
+    public enum enDayOfWeek : byte
     {
         Sunday = 1,
         Monday = 2,

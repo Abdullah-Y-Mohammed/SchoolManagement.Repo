@@ -24,4 +24,6 @@ public partial class AcademicTerm
     public virtual ICollection<CourseOffering> CourseOfferings { get; set; } = new List<CourseOffering>();
 
     public virtual User? CreatedByUser { get; set; }
+    public virtual ICollection<WeeklySchedule> WeeklySchedules { get; set; }
+    = new List<WeeklySchedule>();
 }
