@@ -15,11 +15,9 @@ public interface IPeriodService
 public class PeriodService : IPeriodService
 {
     private readonly SchoolDbContext _context;
-    private readonly ICurrentUser _current;
-    public PeriodService(SchoolDbContext context, ICurrentUser current)
+    public PeriodService(SchoolDbContext context)
     {
         _context = context;
-        _current = current;
     }
     public Task<List<PeriodDto>> GetAllAsync(CancellationToken ct = default) =>
         _context.Periods
