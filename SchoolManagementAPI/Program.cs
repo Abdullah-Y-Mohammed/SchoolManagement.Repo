@@ -144,6 +144,7 @@ builder.Services.AddScoped<ICourseService, CourseService>();
 builder.Services.AddScoped<ICourseOfferingService, CourseOfferingService>();
 builder.Services.AddScoped<IStudentCourseEnrollmentService, StudentCourseEnrollmentService>();
 builder.Services.AddScoped<ITeacherCourseAssignmentService, TeacherCourseAssignmentService>();
+builder.Services.AddScoped<IPeriodService, PeriodService>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
