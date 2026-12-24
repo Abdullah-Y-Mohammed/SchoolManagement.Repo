@@ -1,9 +1,8 @@
 ﻿using Microsoft.AspNetCore.Http;
-using SchoolManagement.BL.Common;
 using System.Security.Claims;
 
 
-namespace SchoolManagement.BL
+namespace SchoolManagement.BL.Common
 {
     public interface ICurrentUser
     {
