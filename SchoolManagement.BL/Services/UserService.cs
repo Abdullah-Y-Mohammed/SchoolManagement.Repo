@@ -66,7 +66,7 @@ namespace SchoolManagement.BL.Services
         public async Task<UserDto> CreateAsync(CreateUserRequest request, CancellationToken ct = default)
         {
             var username = request.Username.Trim();
-
+          
             if (await db.Users.AnyAsync(u => u.Username == username, ct))
                 throw AppException.Conflict("Username already exists.");
 

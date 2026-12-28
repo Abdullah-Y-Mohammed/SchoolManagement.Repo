@@ -11,7 +11,7 @@ namespace SchoolManagementAPI.Controllers
 {
     [ApiController]
     [Route("api/users")]
-    //[Authorize(Roles = AppRoles.Admin)]
+    [Authorize(Roles = AppRoles.Admin)]
     public class UsersController(IUserService users) : ControllerBase
     {
         [HttpGet("GetAll")]
