@@ -1,16 +1,23 @@
-﻿using SchoolManagement.BL.Common;
+﻿using Microsoft.EntityFrameworkCore;
+using SchoolManagement.BL.Common;
+using SchoolManagement.BL.DTOs.Common;
+using SchoolManagement.BL.DTOs.Teachers;
+using SchoolManagement.BL.DTOs.Users;
+using SchoolManagement.BL.Enums;
 using SchoolManagement.BL.Security;
 using SchoolManagement.DAL.Data;
 using SchoolManagement.DAL.Entities;
-using Microsoft.EntityFrameworkCore;
-using SchoolManagement.BL.DTOs.Common;
-using SchoolManagement.BL.DTOs.Users;
 
 
 namespace SchoolManagement.BL.Services
 {
     public interface IUserService
     {
+
+        Task<UserDto> CreateStudentAccountAsync(CreateStudentAccountRequest request,CancellationToken ct = default);
+
+        Task<UserDto> CreateTeacherAccountAsync(CreateTeacherAccountRequest request,CancellationToken ct = default);
+
         Task<PagedResult<UserDto>> GetAllAsync(string? search, byte? roleId, bool? isActive, int page, int pageSize, CancellationToken ct = default);
         Task<UserDto> GetByIdAsync(int id, CancellationToken ct = default);
         Task<UserDto> CreateAsync(CreateUserRequest request, CancellationToken ct = default);
@@ -126,5 +133,109 @@ namespace SchoolManagement.BL.Services
 
             await db.SaveChangesAsync(ct);
         }
+
+
+        public async Task<UserDto> CreateStudentAccountAsync(
+            CreateStudentAccountRequest request,
+            CancellationToken ct = default)
+        {
+            var username = request.Username.Trim();
+
+            // 1. التأكد من وجود الطالب
+            var student = await db.Students
+                .FirstOrDefaultAsync(s => s.StudentId == request.StudentId, ct)
+                ?? throw AppException.NotFound("Student not found.");
+
+            var isEnrollmentComplete = await db.Enrollments.AnyAsync(
+             e => e.StudentId == request.StudentId
+                  && e.AcademicYear.IsActive
+                  && e.Status == (byte)enEnrollmentStatus.Completed
+                  && e.RegistrationCompletedAt != null,
+             ct);
+
+            if (!isEnrollmentComplete)
+            {
+                throw AppException.BadRequest(
+                    "Student has no completed enrollment in the active academic year.");
+            }
+
+            // 2. التأكد أن الطالب لا يمتلك حساباً
+            if (student.UserId.HasValue)
+                throw AppException.Conflict("Student already has an account.");
+
+            // 3. التأكد من عدم وجود Username مسبقاً
+            if (await db.Users.AnyAsync(u => u.Username == username, ct))
+                throw AppException.Conflict("Username already exists.");
+
+            // 4. جلب دور الطالب
+            var role = await db.Roles
+                .FirstOrDefaultAsync(r => r.Name == AppRoles.Student, ct)
+                ?? throw AppException.BadRequest("Student role not found.");
+
+            // 5. إنشاء الحساب
+            var user = new User
+            {
+                Username = username,
+                PasswordHash = passwords.Hash(request.Password),
+                Role = role,
+                MustChangePassword = true,
+                IsActive = true
+            };
+
+            // 6. ربط الحساب بالطالب
+            student.User = user;
+
+            db.Users.Add(user);
+
+            // 7. حفظ الحساب والربط
+            await db.SaveChangesAsync(ct);
+
+            return UserDto.From(user);
+        }
+        public async Task<UserDto> CreateTeacherAccountAsync(
+            CreateTeacherAccountRequest request,
+            CancellationToken ct = default)
+        {
+            var username = request.Username.Trim();
+
+            // 1. التأكد من وجود المعلم
+            var teacher = await db.Teachers
+                .FirstOrDefaultAsync(t => t.TeacherId == request.TeacherId, ct)
+                ?? throw AppException.NotFound("Teacher not found.");
+
+            // 2. التأكد أن المعلم لا يمتلك حساباً
+            if (teacher.UserId.HasValue)
+                throw AppException.Conflict("Teacher already has an account.");
+
+            // 3. التأكد من عدم وجود Username مسبقاً
+            if (await db.Users.AnyAsync(u => u.Username == username, ct))
+                throw AppException.Conflict("Username already exists.");
+
+            // 4. جلب دور المعلم
+            var role = await db.Roles
+                .FirstOrDefaultAsync(r => r.Name == AppRoles.Teacher, ct)
+                ?? throw AppException.BadRequest("Teacher role not found.");
+
+            // 5. إنشاء الحساب
+            var user = new User
+            {
+                Username = username,
+                PasswordHash = passwords.Hash(request.Password),
+                Role = role,
+                MustChangePassword = true,
+                IsActive = true
+            };
+
+            // 6. ربط الحساب بالمعلم
+            teacher.User = user;
+
+            db.Users.Add(user);
+
+            // 7. حفظ الحساب والربط
+            await db.SaveChangesAsync(ct);
+
+            return UserDto.From(user);
+        }
+
     }
 }
