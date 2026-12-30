@@ -25,7 +25,7 @@ namespace SchoolManagement.BL.DTOs.Teachers
         public string Address { get; set; } = null!;
         public string Specialization { get; set; } = null!;
 
-        public byte Gender { get; set; }
+        public string? Gender { get; set; }
 
         public DateOnly DateOfBirth { get; set; }
 
@@ -42,7 +42,7 @@ namespace SchoolManagement.BL.DTOs.Teachers
                 Phone = t.Phone,
                 Address = t.Address,
                 Specialization = t.Specialization,
-                Gender = t.Gender,
+                Gender = (t.Gender == 1 ? "Male" : "Female"),
                 DateOfBirth = t.DateOfBirth,
                 HasAccount = t.UserId != null
             };

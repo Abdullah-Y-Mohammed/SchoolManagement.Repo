@@ -35,17 +35,20 @@ namespace SchoolManagement.BL.Services
         Task DeleteAsync(
             int id,
             CancellationToken ct = default);
+        Task<TeacherDto> GetMyProfile(CancellationToken ct = default);
     }
 
 
 
     public class TeacherService : ITeacherService
     {
-        private readonly SchoolDbContext db;
+        private readonly SchoolDbContext _db;
+        private readonly ICurrentUser _currentuser;
 
-        public TeacherService(SchoolDbContext db)
+        public TeacherService(SchoolDbContext db , ICurrentUser currentuser)
         {
-            this.db = db;
+            _db = db;
+            _currentuser = currentuser;
         }
 
         // GET ALL
@@ -58,7 +61,7 @@ namespace SchoolManagement.BL.Services
             page = Math.Max(page, 1);
             pageSize = Math.Clamp(pageSize, 1, 100);
 
-            var query = db.Teachers.AsNoTracking();
+            var query = _db.Teachers.AsNoTracking();
 
             if (!string.IsNullOrWhiteSpace(search))
             {
@@ -96,7 +99,7 @@ namespace SchoolManagement.BL.Services
             int id,
             CancellationToken ct = default)
         {
-            var teacher = await db.Teachers
+            var teacher = await _db.Teachers
                 .AsNoTracking()
                 .Where(t => t.TeacherId == id)
                 .Select(TeacherDto.Projection)
@@ -120,7 +123,7 @@ namespace SchoolManagement.BL.Services
 
             firstName = firstName.Trim();
 
-            var teacher = await db.Teachers
+            var teacher = await _db.Teachers
                 .AsNoTracking()
                 .Where(t => t.FirstName.Contains(firstName))
                 .OrderBy(t => t.LastName)
@@ -155,9 +158,9 @@ namespace SchoolManagement.BL.Services
                 UserId = null
             };
 
-            db.Teachers.Add(teacher);
+            _db.Teachers.Add(teacher);
 
-            await db.SaveChangesAsync(ct);
+            await _db.SaveChangesAsync(ct);
 
             return await GetByIdAsync(teacher.TeacherId, ct);
 
@@ -172,7 +175,7 @@ namespace SchoolManagement.BL.Services
            
             ValidateDateOfBirth(request.DateOfBirth);
 
-            var teacher = await db.Teachers
+            var teacher = await _db.Teachers
                 .FirstOrDefaultAsync(t => t.TeacherId == id, ct);
 
             if (teacher == null)
@@ -190,7 +193,7 @@ namespace SchoolManagement.BL.Services
 
             // UserId is intentionally not modified.
 
-            await db.SaveChangesAsync(ct);
+            await _db.SaveChangesAsync(ct);
 
             return await GetByIdAsync(id, ct);
         }
@@ -200,7 +203,7 @@ namespace SchoolManagement.BL.Services
             int id,
             CancellationToken ct = default)
         {
-            var teacher = await db.Teachers
+            var teacher = await _db.Teachers
                 .FirstOrDefaultAsync(t => t.TeacherId == id, ct);
 
             if (teacher == null)
@@ -212,16 +215,16 @@ namespace SchoolManagement.BL.Services
                     "Cannot delete a teacher linked to a user account.");
             }
 
-            bool hasAssignments = await db.TeacherCourseAssignments
+            bool hasAssignments = await _db.TeacherCourseAssignments
                 .AnyAsync(x => x.TeacherId == id, ct);
 
-            bool hasAttendanceSessions = await db.AttendanceSessions
+            bool hasAttendanceSessions = await _db.AttendanceSessions
                 .AnyAsync(x => x.TeacherId == id, ct);
 
-            bool hasTeacherAttendance = await db.TeacherAttendances
+            bool hasTeacherAttendance = await _db.TeacherAttendances
                 .AnyAsync(x => x.TeacherId == id, ct);
 
-            bool isHomeroomTeacher = await db.Classes
+            bool isHomeroomTeacher = await _db.Classes
                 .AnyAsync(x => x.HomeroomTeacherId == id, ct);
 
             if (hasAssignments ||
@@ -233,9 +236,9 @@ namespace SchoolManagement.BL.Services
                     "Cannot delete this teacher because related records exist.");
             }
 
-            db.Teachers.Remove(teacher);
+            _db.Teachers.Remove(teacher);
 
-            await db.SaveChangesAsync(ct);
+            await _db.SaveChangesAsync(ct);
         }
 
         // VALIDATION
@@ -248,6 +251,15 @@ namespace SchoolManagement.BL.Services
                 throw AppException.BadRequest(
                     "Date of birth must be a valid date in the past.");
             }
+        }
+
+        public async Task<TeacherDto> GetMyProfile(CancellationToken ct = default)
+        {
+            var TeacherUserID = await _db.Teachers
+                .Where(t => t.UserId == _currentuser.UserId)
+                .Select(t => t.TeacherId).FirstOrDefaultAsync(ct);
+
+            return await GetByIdAsync(TeacherUserID);
         }
     }
 

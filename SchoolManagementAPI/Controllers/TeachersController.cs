@@ -9,7 +9,6 @@ namespace SchoolManagementAPI.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize(Roles = AppRoles.Admin)]
     public class TeachersController : ControllerBase
     {
         private readonly ITeacherService _teacherService;
@@ -20,7 +19,8 @@ namespace SchoolManagementAPI.Controllers
         }
 
         // GET api/teachers?search=ali&page=1&pageSize=20
-        [HttpGet(Name ="GetAllTeachers")]
+        [Authorize(Roles = AppRoles.Admin)]
+        [HttpGet(Name = "GetAllTeachers")]
         public async Task<ActionResult<PagedResult<TeacherDto>>> GetAll(
             [FromQuery] string? search,
             [FromQuery] int page = 1,
@@ -32,6 +32,7 @@ namespace SchoolManagementAPI.Controllers
         }
 
         // GET api/teachers/5
+        [Authorize(Roles = AppRoles.Admin)]
         [HttpGet("{id:int}", Name = "GetTeacherById")]
         public async Task<ActionResult<TeacherDto>> GetById(
             [FromRoute] int id,
@@ -41,7 +42,16 @@ namespace SchoolManagementAPI.Controllers
             return Ok(teacher);
         }
 
+        [Authorize(Roles = AppRoles.Teacher + "," + AppRoles.Admin)]
+        [HttpGet("GetMyProfile(Teacher)")]
+        public async Task<ActionResult<TeacherDto>> GetMyProfile(CancellationToken ct =default)
+        {
+            var teacher = await _teacherService.GetMyProfile(ct);
+            return Ok(teacher);
+        }
+
         // GET api/teachers/by-first-name/ali
+        [Authorize(Roles = AppRoles.Admin)]
         [HttpGet("by-first-name/{firstName}", Name = "GetTeacherByFirstName")]
         public async Task<ActionResult<List<TeacherDto>>> GetByFirstName(
             [FromRoute] string firstName,
@@ -52,6 +62,7 @@ namespace SchoolManagementAPI.Controllers
         }
 
         // POST api/teachers
+        [Authorize(Roles = AppRoles.Admin)]
         [HttpPost(Name = "CreateTeacher")]
         public async Task<ActionResult<TeacherDto>> Create(
             [FromBody] CreateTeacherDto teacherDto,
@@ -61,7 +72,8 @@ namespace SchoolManagementAPI.Controllers
             return CreatedAtAction(nameof(GetById), new { id = teacher.TeacherId }, teacher);
         }
 
-        // PUT api/teachers/5   (تحديث جزئي: أرسل الحقول المتغيرة فقط)
+        // PUT api/teachers/5
+        [Authorize(Roles = AppRoles.Admin)]
         [HttpPut("{id:int}", Name = "UpdateTeacher")]
         public async Task<ActionResult<TeacherDto>> Update(
             [FromRoute] int id,
@@ -73,6 +85,7 @@ namespace SchoolManagementAPI.Controllers
         }
 
         // DELETE api/teachers/5
+        [Authorize(Roles = AppRoles.Admin)]
         [HttpDelete("{id:int}", Name = "DeleteTeacher")]
         public async Task<IActionResult> Delete(
             [FromRoute] int id,
