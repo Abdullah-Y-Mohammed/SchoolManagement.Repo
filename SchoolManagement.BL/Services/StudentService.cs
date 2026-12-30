@@ -10,6 +10,7 @@ namespace SchoolManagement.BL.Services
 {
     public interface IStudentService
     {
+        Task<StudentDto> GetMyProfile(CancellationToken ct = default);
         Task<List<StudentDto>> GetAllAsync(CancellationToken ct = default);
 
         Task<StudentDto> GetByIdAsync(int id, CancellationToken ct = default);
@@ -122,5 +123,12 @@ namespace SchoolManagement.BL.Services
                 throw AppException.BadRequest("Date of birth must be a valid date in the past.");
         }
 
+        public async Task<StudentDto> GetMyProfile(CancellationToken ct = default)
+        {
+            var Student = await _db.Students
+                .Where(s => s.UserId == _currentUser.UserId).FirstOrDefaultAsync(ct) ?? throw AppException.NotFound("Something is error");
+
+            return StudentDto.FromEntity(Student);
+        }
     }
 }

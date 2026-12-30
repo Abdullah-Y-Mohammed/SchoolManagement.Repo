@@ -31,6 +31,14 @@ namespace SchoolManagementAPI.Controllers
             var student = await _studentService.GetByIdAsync(id, ct);
             return Ok(student);
         }
+        [Authorize(Roles = AppRoles.Student)]
+        [HttpGet("GetMyProfile")]
+
+        public async Task<ActionResult<StudentDto>> GetMyProfile(CancellationToken ct = default)
+        {
+            var student = await _studentService.GetMyProfile(ct);
+            return Ok(student);
+        }
 
         [Authorize(Roles = AppRoles.Admin)]
         [HttpPost(Name ="CreateStudent")]
