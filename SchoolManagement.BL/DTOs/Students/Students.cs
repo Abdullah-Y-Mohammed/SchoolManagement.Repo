@@ -17,7 +17,7 @@ public class StudentDto
     public DateOnly DateOfBirth { get; set; }
     public string Phone { get; set; } = null!;
     public string? Address { get; set; }
-    public byte Gender { get; set; }
+    public string? Gender { get; set; }
     public int? CreatedByUserId { get; set; }
     public bool HasAccount { get; set; }
 
@@ -33,7 +33,7 @@ public class StudentDto
         DateOfBirth = s.DateOfBirth,
         Phone = s.Phone,
         Address = s.Address,
-        Gender = s.Gender,
+        Gender = (s.Gender == 1 ? "Male" : "Female"),
         CreatedByUserId = s.CreatedByUserId,
         HasAccount = s.UserId != null
     };
