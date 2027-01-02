@@ -7,7 +7,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
 
-namespace SchoolManagement.BL.DTOs.Attandance
+namespace SchoolManagement.BL.DTOs.Attendance
 {
     public class AttendanceSessionDto
     {
